@@ -28,6 +28,14 @@ const providers = {
     keys: 'https://console.mistral.ai/api-keys'
   },
   ollama: { name: 'Ollama', base: 'http://localhost:11434/v1', local: true },
+  freellmapi: {
+    name: 'FreeLLMAPI',
+    base: 'http://localhost:3001/v1',
+    keys: 'http://localhost:3001',
+    local: true,
+    requiredKey: true,
+    search: true
+  },
   custom: { name: 'Custom', custom: true, local: true }
 };
 

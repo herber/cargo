@@ -111,16 +111,27 @@ module.exports = bus => {
         let chosenModel = model;
         let chosenBase = base;
         let key = await readKey(chosen);
-        const researchKey = await readKey('openai');
+        const openaiResearchKey = await readKey('openai');
+        const freeResearchKey = await readKey('freellmapi');
         const automaticResearch = Boolean(search && chosen != 'claude' && research.wants(query));
         let researchEnabled = Boolean(wantsResearch || automaticResearch);
         let routeWarning = null;
+        const researchProvider =
+          chosen == 'freellmapi' && key
+            ? { id: 'freellmapi', key, base: providers.freellmapi.base }
+            : openaiResearchKey
+              ? { id: 'openai', key: openaiResearchKey }
+              : freeResearchKey
+                ? { id: 'freellmapi', key: freeResearchKey, base: providers.freellmapi.base }
+                : null;
+        if (researchEnabled && researchProvider?.id == 'freellmapi' && chosen != 'freellmapi')
+          routeWarning = 'Cargo used your local FreeLLMAPI web search and included its source links.';
 
         // Chat-completions providers have no shared native search API. Prefer
         // the source-preserving research pass; if it is unavailable, use a
         // saved Claude key rather than making the selected model claim it
         // cannot open links.
-        if (researchEnabled && chosen != 'claude' && !researchKey) {
+        if (researchEnabled && chosen != 'claude' && !researchProvider) {
           const claudeKey = await readKey('claude');
           if (claudeKey) {
             chosen = 'claude';
@@ -138,7 +149,7 @@ module.exports = bus => {
               messages,
               search,
               research: true,
-              researchKey,
+              researchKey: null,
               studio
             });
             return {
@@ -146,7 +157,7 @@ module.exports = bus => {
               error: {
                 code: 'ability',
                 message: 'Cargo needs a web-capable provider to answer this with current sources.',
-                help: 'Save an OpenAI API key for background research, or save a Claude API key so Cargo can search with Claude.'
+                help: 'Save an OpenAI or FreeLLMAPI key for background research, or save a Claude API key so Cargo can search with Claude.'
               },
               all: []
             };
@@ -160,14 +171,17 @@ module.exports = bus => {
           messages,
           search: Boolean(search && chosen == 'claude'),
           research: researchEnabled,
-          researchKey,
+          researchKey: researchProvider && researchProvider.key,
+          researchProvider: researchProvider && researchProvider.id,
           studio
         });
         if (compatibility.error) return { ...compatibility, all: [] };
         const found = await research({
           query: String(query || '').slice(0, 4000),
           history,
-          key: researchKey,
+          key: researchProvider && researchProvider.key,
+          base: researchProvider && researchProvider.base,
+          provider: researchProvider && researchProvider.id,
           enabled: researchEnabled,
           emit,
           signal: abort.signal

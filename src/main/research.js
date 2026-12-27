@@ -104,13 +104,65 @@ const search = async ({ query, key, emit, signal }) => {
   return { text: output(body), sources: sources(body) };
 };
 
-module.exports = async ({ query, history: visits, key, enabled, emit, signal }) => {
+// FreeLLMAPI is a local OpenAI-compatible router, but its search endpoint has
+// a deliberately small, provider-neutral response format. Turn it into the
+// same sourced context Cargo gives to every answer model.
+const freeSearch = async ({ query, key, base, emit, signal }) => {
+  if (!key) return { text: '', sources: [] };
+  emit({ type: 'status', text: 'Searching the web with FreeLLMAPI' });
+  const answer = await session.fromPartition('cargo-chat').fetch(`${base.replace(/\/+$/, '')}/search`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    credentials: 'omit',
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000),
+    body: JSON.stringify({ query, max_results: 6, topic: 'general' })
+  });
+  if (!answer.ok) {
+    let message = `${answer.status}`;
+    try {
+      message = (await answer.json()).error?.message || message;
+    } catch (err) {
+      /* a status is enough */
+    }
+    throw new Error(message);
+  }
+  const body = await answer.json();
+  const sources = (body.results || [])
+    .filter(item => /^https?:/i.test(item.url || ''))
+    .slice(0, 8)
+    .map(item => ({
+      url: item.url,
+      title: String(item.title || item.url).slice(0, 240),
+      content: String(item.content || item.snippet || item.description || '').slice(0, 1800)
+    }));
+  return {
+    sources,
+    text: [body.answer, ...sources.map(item => `${item.title}\n${item.url}\n${item.content}`)]
+      .filter(Boolean)
+      .join('\n\n')
+      .slice(0, 14000)
+  };
+};
+
+module.exports = async ({
+  query,
+  history: visits,
+  key,
+  base: searchBase,
+  provider = 'openai',
+  enabled,
+  emit,
+  signal
+}) => {
   const local = historyContext(query, visits);
   let live = { text: '', sources: [] };
   let warning = null;
   if (enabled) {
     try {
-      live = await search({ query, key, emit, signal });
+      live =
+        provider == 'freellmapi'
+          ? await freeSearch({ query, key, base: searchBase, emit, signal })
+          : await search({ query, key, emit, signal });
     } catch (err) {
       warning = `Cargo could not complete web research: ${err.message}`;
     }

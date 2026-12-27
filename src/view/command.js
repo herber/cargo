@@ -20,7 +20,8 @@ module.exports = (emitter, state) => {
         { title: 'Save as PDF', url: '', id: 'page-pdf' },
         { title: 'Open PDF…', url: '', id: 'pdf-open' },
         { title: 'Export tabs as Markdown', url: '', id: 'tabs-export' },
-        { title: 'Open Studio documentation', url: '', id: 'studio-open' }
+        { title: 'Open Studio documentation', url: '', id: 'studio-open' },
+        { title: 'Open notes', url: '', id: 'notes-open' }
       );
 
   const suggest = (text, bar) => {

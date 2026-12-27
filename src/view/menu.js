@@ -92,6 +92,7 @@ module.exports = (emitter, state) => {
         ...(mac ? [{ label: 'Open in Safari', run: () => emitter.emit('safari') }] : []),
         '-',
         entry('bookmark-toggle'),
+        entry('notes-open'),
         entry('history-toggle'),
         entry('downloads-toggle'),
         '-',

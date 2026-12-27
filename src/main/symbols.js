@@ -51,6 +51,7 @@ const names = {
   'todos-toggle': 'checklist',
   'chat-new': 'square.and.pencil',
   'chat-focus': 'arrow.left.arrow.right',
+  'notes-open': 'note.text',
   'tabs-switch': 'clock.arrow.circlepath',
   'tabs-switch-back': 'clock.arrow.circlepath',
   'tabs-prev': 'arrow.left',

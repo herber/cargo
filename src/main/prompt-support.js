@@ -27,7 +27,18 @@ const result = (status, detail, warnings = [], suggestions = []) => ({
   suggestions
 });
 
-module.exports = async ({ provider, base, key, model, messages, search, research, researchKey, studio }) => {
+module.exports = async ({
+  provider,
+  base,
+  key,
+  model,
+  messages,
+  search,
+  research,
+  researchKey,
+  researchProvider,
+  studio
+}) => {
   const about = providers[provider];
   const selected = provider == 'claude' ? model || 'claude-opus-5-6' : model;
   const promptParts = parts(messages);
@@ -82,9 +93,9 @@ module.exports = async ({ provider, base, key, model, messages, search, research
 
   if (research && !researchKey) {
     warnings.push(
-      'Shared web research needs a saved OpenAI API key. This prompt will be answered without live web results.'
+      'Shared web research needs a saved OpenAI or FreeLLMAPI key. This prompt will be answered without live web results.'
     );
-    suggestions.push('Save an OpenAI API key in Chat settings, or turn off shared research.');
+    suggestions.push('Save an OpenAI or FreeLLMAPI API key in Chat settings, or turn off shared research.');
   }
   if (studio) {
     const artifact = require('../utils/studio').TYPES[studio];
@@ -128,7 +139,7 @@ module.exports = async ({ provider, base, key, model, messages, search, research
   const status = warnings.length ? 'limited' : info ? 'supported' : 'unknown';
   const detail =
     status == 'supported'
-      ? `Cargo confirmed ${selected} supports the request format and detected features.${research && researchKey ? ' Cargo will use OpenAI’s gpt-6.3-astra for read-only web research, then send its sources to this model.' : ''}${studio && studio != 'image' ? ' Cargo can turn this model’s structured text into the requested preview or export.' : ''} This check does not guarantee answer quality.`
+      ? `Cargo confirmed ${selected} supports the request format and detected features.${research && researchKey ? ` Cargo will use ${researchProvider == 'freellmapi' ? 'FreeLLMAPI’s local web search' : 'OpenAI’s gpt-6.3-astra'} for read-only web research, then send its sources to this model.` : ''}${studio && studio != 'image' ? ' Cargo can turn this model’s structured text into the requested preview or export.' : ''} This check does not guarantee answer quality.`
       : status == 'unknown'
         ? `Cargo could not verify ${selected}’s capabilities before sending. The provider will confirm whether it accepts the prompt.`
         : 'Cargo found limitations that may affect this prompt.';

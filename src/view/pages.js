@@ -110,7 +110,8 @@ const titles = {
   about: 'About Cargo',
   settings: 'Settings',
   chat: 'Chat',
-  studio: 'Studio'
+  studio: 'Studio',
+  notes: 'Notes'
 };
 
 module.exports = { home, about, chat, studio, error, crash, mac, titles };

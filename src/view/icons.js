@@ -23,6 +23,7 @@ const paths = {
   chevron: '<path d="M7 10l5 5 5-5"/>',
   reply: '<path d="M6 4v6a4 4 0 0 0 4 4h9M15 10l4 4-4 4"/>',
   edit: '<path d="M5 19l1-4L16 5l3 3L9 18z"/>',
+  note: '<path d="M7 4h8l3 3v13H7z"/><path d="M15 4v4h4M10 12h5M10 16h5"/>',
   copy: '<rect x="9" y="9" width="10" height="10" rx="2.500"/><path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>',
   send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',

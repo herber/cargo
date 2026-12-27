@@ -52,6 +52,7 @@ const shortcuts = [
   { id: 'todos-toggle', keys: ['mod+shift+o'], label: 'To-dos', menu: 'Chat' },
   { id: 'chat-new', keys: ['mod+shift+e'], label: 'New chat', menu: 'Chat' },
   { id: 'chat-focus', keys: ['ctrl+shift+e'], label: 'Move between page and chat', menu: 'Chat' },
+  { id: 'notes-open', keys: ['mod+alt+n'], label: 'Open notes', menu: 'Library' },
   { id: 'tabs-switch', keys: ['ctrl+tab'], label: 'Recent tabs', menu: 'Tabs' },
   { id: 'tabs-switch-back', keys: ['ctrl+shift+tab'], label: 'Recent tabs, backwards', menu: 'Tabs' },
   {
