@@ -205,38 +205,42 @@
   font-size: 12px;
 }
 .warning-notice summary,
-.compatibility summary {
+.compatibility summary,
+.problem summary {
   display: flex;
   align-items: center;
   gap: 6px;
-  width: fit-content;
   cursor: pointer;
   list-style: none;
   user-select: none;
 }
 .warning-notice summary::-webkit-details-marker,
-.compatibility summary::-webkit-details-marker {
+.compatibility summary::-webkit-details-marker,
+.problem summary::-webkit-details-marker {
   display: none;
 }
-.warning-notice summary span,
-.compatibility summary > span {
+.status-summary {
+  min-width: 0;
+  overflow: hidden;
   color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.warning-notice summary span::before,
-.compatibility summary > span::before {
-  content: '· ';
+.status-action {
+  color: var(--soft);
+  flex: none;
 }
-.warning-notice:not([open]) summary span,
-.compatibility:not([open]) summary > span {
-  font-size: 0;
+.status-action::before {
+  content: 'Details';
 }
-.warning-notice:not([open]) summary span::before,
-.compatibility:not([open]) summary > span::before {
-  content: 'Click to expand';
-  font-size: 12px;
+.warning-notice[open] .status-action::before,
+.compatibility[open] .status-action::before,
+.problem[open] .status-action::before {
+  content: 'Hide';
 }
 .warning-notice p {
-  margin-top: 4px;
+  margin: 4px 0 0;
+  color: var(--soft);
 }
 .notice b,
 .diagnostic b,
@@ -246,8 +250,8 @@
   font-weight: 600;
 }
 .compatibility {
-  margin-top: 12px;
-  padding: 9px 12px;
+  margin-top: 8px;
+  padding: 7px 10px;
   border-left: 2px solid var(--accent);
   border-radius: 0 8px 8px 0;
   background: var(--faint);
@@ -275,10 +279,6 @@
 .diagnostic b {
   flex: none;
 }
-.problem > p {
-  display: flex;
-  gap: 4px;
-}
 .sources {
   display: flex;
   flex-wrap: wrap;
@@ -304,12 +304,27 @@
   color: var(--soft);
 }
 .problem {
-  padding: 12px 12px;
-  border-radius: 10px;
+  margin-top: 8px;
+  padding: 4px 0 4px 8px;
+  border-left: 2px solid var(--soft);
+  font-size: 12px;
+}
+.problem[open] {
+  padding: 7px 10px;
+  border-radius: 0 8px 8px 0;
   background: var(--faint);
 }
-.problem > * + * {
-  margin-top: 8px;
+.problem summary b {
+  color: var(--ink);
+}
+.problem-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.problem-body > :is(.hint, .others, .key) {
+  flex-basis: 100%;
 }
 .problem .hint {
   padding: 0;
@@ -322,9 +337,5 @@
 .others {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.problem > .btn + .btn {
-  margin-left: 8px;
+  gap: 6px;
 }

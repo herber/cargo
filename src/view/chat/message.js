@@ -81,7 +81,7 @@ module.exports = (emitter, state, ui) => {
       const check = node.compatibility;
       box.appendChild(
         html`<details class="compatibility ${check.status}" role="note" open>
-          <summary><strong>${check.title}</strong><span>Click to minimize</span></summary>
+          <summary><strong>${check.title}</strong><span class="status-action"></span></summary>
           <div class="compatibility-body"><span>${check.detail}</span>
             ${check.warnings.map(warning => html`<p class="diagnostic warning"><b>Warning</b>${warning}</p>`)}
             ${check.suggestions.map(suggestion => html`<p class="diagnostic suggestion"><b>Suggestion</b>${suggestion}</p>`)}</div>
@@ -104,8 +104,8 @@ module.exports = (emitter, state, ui) => {
     if (node.stop == 'max_tokens')
       box.appendChild(html`<div class="notice">The answer reached its maximum length.</div>`);
     if (node.warning)
-      box.appendChild(html`<details class="notice warning-notice" open>
-        <summary><b>Warning</b><span>Click to minimize</span></summary>
+      box.appendChild(html`<details class="notice warning-notice">
+        <summary><b>Warning</b><span class="status-summary">${node.warning}</span><span class="status-action"></span></summary>
         <p>${node.warning}</p>
       </details>`);
     const created = artifacts(node);
@@ -117,13 +117,20 @@ module.exports = (emitter, state, ui) => {
   };
 
   const problem = node => {
-    const box = html`<div class="problem"><p><b>Error</b>${node.error.message}</p></div>`;
+    // Keep the failure visible, but leave recovery controls out of the way until
+    // they are needed. This keeps a transient provider error from overwhelming
+    // the conversation while preserving a single, obvious place to fix it.
+    const box = html`<details class="problem">
+      <summary><b>Error</b><span class="status-summary">${node.error.message}</span><span class="status-action"></span></summary>
+      <div class="problem-body"></div>
+    </details>`;
+    const body = box.querySelector('.problem-body');
     const provider = node.by || 'claude';
     const { keys, custom } = providers[provider];
     const { help, link, models = [] } = node.error;
-    if (help) box.appendChild(html`<p class="hint"><b>Suggestion</b>${help}</p>`);
+    if (help) body.appendChild(html`<p class="hint"><b>Suggestion</b>${help}</p>`);
     if (models.length)
-      box.appendChild(
+      body.appendChild(
         html`<div class="others">${models.map(
           id =>
             html`<button class="btn" title="Use ${id} and try again" onclick=${() => {
@@ -134,7 +141,7 @@ module.exports = (emitter, state, ui) => {
         )}</div>`
       );
     if (link)
-      box.appendChild(html`<button class="btn" onclick=${() => openLink(link)}>Open ${host(link)}</button>`);
+      body.appendChild(html`<button class="btn" onclick=${() => openLink(link)}>Open ${host(link)}</button>`);
     if (node.error.code == 'auth') {
       const key = html`<input type="password" class="field" placeholder="${who(node)} API key" aria-label="${who(node)} API key" autocomplete="off">`;
       const add = async ev => {
@@ -150,7 +157,7 @@ module.exports = (emitter, state, ui) => {
       key.addEventListener('keydown', ev => {
         if (ev.key == 'Enter') add(ev);
       });
-      box.append(
+      body.append(
         html`<div class="key">${key}<button class="btn primary" onclick=${add}>Save</button></div>`,
         custom
           ? ''
@@ -161,10 +168,10 @@ module.exports = (emitter, state, ui) => {
       );
     }
     if (['auth', 'setup', 'model', 'ability', 'room'].includes(node.error.code))
-      box.appendChild(
+      body.appendChild(
         html`<button class="btn" onclick=${() => emitter.emit('settings-toggle', 'chat')}>Open Settings</button>`
       );
-    box.appendChild(html`<button class="btn" onclick=${() => ui.run(node)}>Try again</button>`);
+    body.appendChild(html`<button class="btn" onclick=${() => ui.run(node)}>Try again</button>`);
     return box;
   };
 
