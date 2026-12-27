@@ -26,6 +26,9 @@ module.exports = (emitter, state, strip) => {
   strip.element.addEventListener(
     'dragover',
     ev => {
+      // A tab also has a URL in its DataTransfer. It is not a link imported
+      // from a page, so let the tab's own target deal with it.
+      if (strip.dragging) return;
       const url = (link && link.url) || draggedURL(ev);
       if (!state.settings.sidebar || !url) return;
       ev.preventDefault();
@@ -44,6 +47,7 @@ module.exports = (emitter, state, strip) => {
   strip.element.addEventListener(
     'drop',
     ev => {
+      if (strip.dragging) return;
       const url = (link && link.url) || draggedURL(ev);
       const title = (link && link.title) || '';
       if (!state.settings.sidebar || !url) return;
@@ -63,17 +67,19 @@ module.exports = (emitter, state, strip) => {
   };
   const stop = () => {
     strip.dragging = null;
+    strip.grouping = false;
     state.frame.classList.remove('dragging');
     strip.element
-      .querySelectorAll('.drop-after, .drop-before')
-      .forEach(n => n.classList.remove('drop-after', 'drop-before'));
+      .querySelectorAll('.drop-after, .drop-before, .group-drop')
+      .forEach(n => n.classList.remove('drop-after', 'drop-before', 'group-drop'));
   };
 
   // Dropping a tab on the page opens both side by side.
   state.panes.addEventListener('dragover', ev => {
-    if (strip.dragging && strip.dragging != state.active) ev.preventDefault();
+    if (strip.dragging && !strip.grouping && strip.dragging != state.active) ev.preventDefault();
   });
   state.panes.addEventListener('drop', ev => {
+    if (strip.grouping) return stop();
     ev.preventDefault();
     if (strip.dragging) emitter.emit('split-tab', strip.dragging);
     stop();

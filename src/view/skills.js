@@ -22,9 +22,9 @@ const builtin = [
   },
   {
     name: 'proofread',
-    about: 'Fix mistakes, keep the voice',
+    about: 'Fix spelling, grammar and clarity',
     prompt:
-      'Proofread the following text. Fix mistakes and unclear sentences, keep the voice, and list what you changed.'
+      'Proofread the following text. Fix spelling, grammar and unclear sentences, keep the voice, and list what you changed.'
   },
   {
     name: 'actions',
@@ -37,6 +37,12 @@ const builtin = [
     about: 'Write or review code',
     prompt:
       'Help with this code. Show the complete changed part and explain the reason for each change in one line.'
+  },
+  {
+    name: 'organize-tabs',
+    about: 'Suggest tab groups and clearer names',
+    prompt:
+      'Review the supplied <cargo_tabs> list. Suggest concise, descriptive names and sensible topic groups. Do not invent tabs or URLs. After a short explanation, return exactly one ```cargo-tabs fenced JSON block in this form: {"groups":[{"name":"Research","tabs":["tab-id"]}],"renames":[{"id":"tab-id","name":"Clear title"}]}. Only group two or more tabs, and only rename a tab when the new name is clearer than its existing title.'
   }
 ];
 

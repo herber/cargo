@@ -205,6 +205,11 @@
 .drop-after::before {
   right: -4px;
 }
+.tab.group-drop {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: color-mix(in oklab, var(--accent) 16%, var(--raised));
+}
 .tab-group {
   display: flex;
   gap: 4px;

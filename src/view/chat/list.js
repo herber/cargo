@@ -123,6 +123,23 @@ module.exports = (emitter, state, ui) => {
     ui.drawComposer();
     ui.input.focus();
   });
+  emitter.on('chat-organize-tabs', () => {
+    const tabs = state
+      .shown()
+      .filter(view => !view.page)
+      .map(view => ({ id: view.id, title: view.name || view.title || 'Untitled', url: view.url }));
+    if (tabs.length < 2) return emitter.emit('toast', { text: 'Open at least two tabs to organize them.' });
+    ui.toggle(true);
+    if (ui.listing) show();
+    ui.input.value = `/organize-tabs\n\n<cargo_tabs>\n${tabs
+      .map(
+        tab =>
+          `<tab id="${tab.id}" title="${tab.title.replace(/[<>&"]/g, '')}" url="${tab.url.replace(/[<>&"]/g, '')}"/>`
+      )
+      .join('\n')}\n</cargo_tabs>`;
+    ui.drawComposer();
+    ui.input.focus();
+  });
 
   let shownUrl = null;
   emitter.on('render', () => {

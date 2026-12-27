@@ -6,6 +6,7 @@ const { host } = require('../../utils/address');
 const { providers } = require('../../utils/providers');
 const { api } = require('./panel');
 const studio = require('../../utils/studio');
+const tabs = require('../../utils/tab-plan');
 
 module.exports = (emitter, state, ui) => {
   const who = node => providers[node.by || 'claude'].name;
@@ -26,6 +27,17 @@ module.exports = (emitter, state, ui) => {
       ${deck ? html`<button class="btn primary" onclick=${() => emitter.emit('studio-present', deck)}>Present deck</button>` : ''}
       ${landing ? html`<button class="btn primary" onclick=${() => emitter.emit('studio-landing', landing)}>Preview landing page</button>` : ''}
     </div>`;
+  };
+
+  const tabSuggestions = node => {
+    const plan = node.role == 'assistant' && tabs.parse(node.text);
+    if (!plan) return null;
+    const count = plan.groups.length + plan.renames.length;
+    return html`<div class="artifacts"><button class="btn primary" onclick=${() =>
+      emitter.emit(
+        'tabs-ai-apply',
+        plan
+      )}>Apply ${count} tab suggestion${count == 1 ? '' : 's'}</button></div>`;
   };
 
   const sources = node => {
@@ -98,6 +110,8 @@ module.exports = (emitter, state, ui) => {
       </details>`);
     const created = artifacts(node);
     if (created) box.appendChild(created);
+    const planned = tabSuggestions(node);
+    if (planned) box.appendChild(planned);
     if (node.error) box.appendChild(problem(node));
     return box;
   };

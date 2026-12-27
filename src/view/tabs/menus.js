@@ -93,6 +93,58 @@ module.exports = (emitter, state, strip) => {
     state.groups = state.groups.filter(g => state.views.some(v => v.group == g.id));
     state.changed();
   });
+  emitter.on('tabs-group-drop', ({ id, target }) => {
+    const view = state.find(id);
+    const to = state.find(target);
+    if (!view || !to || view == to || view.profile != to.profile) return;
+    const group = state.groups.find(g => g.id == to.group) || newGroup(to);
+    toGroup(view, group);
+    // A Shift-drop means “put this with that tab”, so keep it adjacent even
+    // when the group already has other members.
+    state.views.splice(state.views.indexOf(view), 1);
+    state.views.splice(state.views.indexOf(to) + 1, 0, view);
+    state.changed();
+  });
+  emitter.on('tabs-ai-apply', plan => {
+    if (!plan || typeof plan != 'object') return;
+    let changed = 0;
+    const current = state.profile;
+    for (const item of Array.isArray(plan.renames) ? plan.renames : []) {
+      const view = state.find(item.id);
+      const name = String(item.name || '')
+        .trim()
+        .slice(0, 120);
+      if (!view || view.profile != current || !name) continue;
+      view.name = name == view.title ? null : name;
+      changed++;
+    }
+    for (const idea of Array.isArray(plan.groups) ? plan.groups : []) {
+      const members = [...new Set(idea.tabs || [])]
+        .map(id => state.find(id))
+        .filter(view => view && view.profile == current && !view.page);
+      const name = String(idea.name || '')
+        .trim()
+        .slice(0, 60);
+      if (members.length < 2 || !name) continue;
+      const group = {
+        id: `g${Date.now()}${state.groups.length}`,
+        name,
+        color: COLORS[state.groups.length % 6],
+        collapsed: false
+      };
+      state.groups.push(group);
+      for (const view of members) {
+        view.pinned = false;
+        view.group = group.id;
+      }
+      changed += members.length;
+    }
+    state.groups = state.groups.filter(group => state.views.some(view => view.group == group.id));
+    if (!changed)
+      return emitter.emit('toast', { text: 'Those tab suggestions no longer match this profile.' });
+    state.changed();
+    emitter.emit('toast', { text: `Applied ${changed} tab change${changed == 1 ? '' : 's'}` });
+  });
 
   const tabMenu = (view, x, y) => {
     const site = host(view.url);
@@ -102,6 +154,7 @@ module.exports = (emitter, state, strip) => {
       items: [
         { label: view.pinned ? 'Unpin' : 'Pin', run: () => emitter.emit('tabs-pin', view.id) },
         { label: 'Rename', keep: true, run: () => renameTab(view) },
+        { label: 'Organize tabs with AI', keep: true, run: () => emitter.emit('chat-organize-tabs') },
         { label: 'Duplicate', run: () => emitter.emit('tabs-create', view.url) },
         view.split
           ? { label: 'Separate from split', run: () => emitter.emit('split-remove', view.id) }

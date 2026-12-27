@@ -41,6 +41,7 @@ module.exports = (emitter, state, strip) => {
   });
   element.addEventListener('mouseenter', () => emitter.emit('tabs-near'));
   strip.dragging = null;
+  strip.grouping = false;
 
   let swipe = 0;
   let resetSwipe;
@@ -169,6 +170,7 @@ module.exports = (emitter, state, strip) => {
       });
       root.addEventListener('dragstart', ev => {
         strip.dragging = view.id;
+        strip.grouping = ev.shiftKey;
         ev.dataTransfer.effectAllowed = 'move';
         ev.dataTransfer.setData('text/plain', view.url);
         setTimeout(() => state.frame.classList.add('dragging'), 0);
@@ -177,13 +179,21 @@ module.exports = (emitter, state, strip) => {
       root.addEventListener('dragover', ev => {
         if (!strip.dragging || strip.dragging == view.id) return;
         ev.preventDefault();
-        root.classList.toggle('drop-after', strip.after(ev, root));
-        root.classList.toggle('drop-before', !strip.after(ev, root));
+        root.classList.toggle('group-drop', strip.grouping);
+        root.classList.toggle('drop-after', !strip.grouping && strip.after(ev, root));
+        root.classList.toggle('drop-before', !strip.grouping && !strip.after(ev, root));
       });
-      root.addEventListener('dragleave', () => root.classList.remove('drop-after', 'drop-before'));
+      root.addEventListener('dragleave', () =>
+        root.classList.remove('drop-after', 'drop-before', 'group-drop')
+      );
       root.addEventListener('drop', ev => {
         ev.preventDefault();
-        emitter.emit('tabs-move', { id: strip.dragging, target: view.id, after: strip.after(ev, root) });
+        emitter.emit(
+          strip.grouping ? 'tabs-group-drop' : 'tabs-move',
+          strip.grouping
+            ? { id: strip.dragging, target: view.id }
+            : { id: strip.dragging, target: view.id, after: strip.after(ev, root) }
+        );
         strip.stop();
       });
       node = {
