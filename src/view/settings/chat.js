@@ -119,13 +119,13 @@ module.exports = (emitter, state, kit) => {
         ),
         kit.toggle(
           'chatSearch',
-          'Let Claude search the web',
-          'Claude uses its own search tool when the question needs current information.'
+          'Search the web when needed',
+          'Claude searches directly. Other providers receive background research with source links, using your saved OpenAI key; if that key is absent, Cargo can use a saved Claude key instead.'
         ),
         kit.toggle(
           'chatResearch',
-          'Research for every provider',
-          'Cargo uses your saved OpenAI API key to find web sources without opening a tab, then gives the results to the model you selected. This can incur OpenAI charges.'
+          'Research every prompt',
+          'Always run background web research before answering, even when the prompt does not clearly request current information. This can incur OpenAI charges.'
         ),
         kit.toggle(
           'chatHistory',

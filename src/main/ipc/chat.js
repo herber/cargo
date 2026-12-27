@@ -107,16 +107,59 @@ module.exports = bus => {
       };
 
       try {
-        const key = await readKey(provider);
+        let chosen = provider;
+        let chosenModel = model;
+        let chosenBase = base;
+        let key = await readKey(chosen);
         const researchKey = await readKey('openai');
+        const automaticResearch = Boolean(search && chosen != 'claude' && research.wants(query));
+        let researchEnabled = Boolean(wantsResearch || automaticResearch);
+        let routeWarning = null;
+
+        // Chat-completions providers have no shared native search API. Prefer
+        // the source-preserving research pass; if it is unavailable, use a
+        // saved Claude key rather than making the selected model claim it
+        // cannot open links.
+        if (researchEnabled && chosen != 'claude' && !researchKey) {
+          const claudeKey = await readKey('claude');
+          if (claudeKey) {
+            chosen = 'claude';
+            chosenModel = undefined;
+            chosenBase = undefined;
+            key = claudeKey;
+            researchEnabled = false;
+            routeWarning = `Cargo used Claude’s native web search because ${providers[provider].name} has no portable search API and no OpenAI research key is saved.`;
+          } else {
+            const compatibility = await require('../prompt-support')({
+              provider,
+              model,
+              base,
+              key,
+              messages,
+              search,
+              research: true,
+              researchKey,
+              studio
+            });
+            return {
+              ...compatibility,
+              error: {
+                code: 'ability',
+                message: 'Cargo needs a web-capable provider to answer this with current sources.',
+                help: 'Save an OpenAI API key for background research, or save a Claude API key so Cargo can search with Claude.'
+              },
+              all: []
+            };
+          }
+        }
         const compatibility = await require('../prompt-support')({
-          provider,
-          model,
-          base,
+          provider: chosen,
+          model: chosenModel,
+          base: chosenBase,
           key,
           messages,
-          search,
-          research: wantsResearch,
+          search: Boolean(search && chosen == 'claude'),
+          research: researchEnabled,
           researchKey,
           studio
         });
@@ -125,7 +168,7 @@ module.exports = bus => {
           query: String(query || '').slice(0, 4000),
           history,
           key: researchKey,
-          enabled: wantsResearch,
+          enabled: researchEnabled,
           emit,
           signal: abort.signal
         });
@@ -142,14 +185,14 @@ module.exports = bus => {
             )
           : messages;
         // Loaded on first use, so it costs nothing at startup.
-        const answer = provider == 'claude' ? require('../../build/ai.js') : require('../completions');
+        const answer = chosen == 'claude' ? require('../../build/ai.js') : require('../completions');
         const result = await answer({
-          provider,
-          model,
-          base,
+          provider: chosen,
+          model: chosenModel,
+          base: chosenBase,
           key,
           messages: enriched,
-          search,
+          search: Boolean(search && chosen == 'claude'),
           research: Boolean(found.text),
           studio,
           signal: abort.signal,
@@ -158,7 +201,8 @@ module.exports = bus => {
         // The end can overtake the last pieces, so it brings everything again.
         return {
           ...result,
-          warning: [found.warning, result.warning].filter(Boolean).join(' ') || null,
+          provider: chosen,
+          warning: [routeWarning, found.warning, result.warning].filter(Boolean).join(' ') || null,
           sources: found.sources,
           compatibility: compatibility.compatibility,
           all

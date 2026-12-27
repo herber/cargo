@@ -88,7 +88,7 @@ module.exports = async ({ provider, base, key, model, messages, search, research
   }
   if (studio) {
     const artifact = require('../utils/studio').TYPES[studio];
-    if (artifact) {
+    if (artifact && studio == 'image') {
       warnings.push(
         `Cargo can request a ${artifact.label}, but ${about.name} does not publish a portable capability flag for native artifact generation.`
       );
@@ -128,7 +128,7 @@ module.exports = async ({ provider, base, key, model, messages, search, research
   const status = warnings.length ? 'limited' : info ? 'supported' : 'unknown';
   const detail =
     status == 'supported'
-      ? `Cargo confirmed ${selected} supports the request format and detected features.${research && researchKey ? ' Cargo will use OpenAI’s gpt-6.3-astra for read-only web research, then send its sources to this model.' : ''} This check does not guarantee answer quality.`
+      ? `Cargo confirmed ${selected} supports the request format and detected features.${research && researchKey ? ' Cargo will use OpenAI’s gpt-6.3-astra for read-only web research, then send its sources to this model.' : ''}${studio && studio != 'image' ? ' Cargo can turn this model’s structured text into the requested preview or export.' : ''} This check does not guarantee answer quality.`
       : status == 'unknown'
         ? `Cargo could not verify ${selected}’s capabilities before sending. The provider will confirm whether it accepts the prompt.`
         : 'Cargo found limitations that may affect this prompt.';

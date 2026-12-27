@@ -79,11 +79,19 @@ module.exports = (emitter, state, ui) => {
       write(node, result.all);
     }
     if (result.text !== undefined) node.text = result.text;
+    if (result.provider) node.by = result.provider;
     node.warning = result.warning || null;
     node.research = result.sources || [];
     node.compatibility = result.compatibility || null;
     delete node.note;
     node.text = node.text.trim();
+    if (!result.error && node.studio == 'image' && !/!\[[^\]]*\]\(https:\/\/[^\s)]+\)/i.test(node.text))
+      node.warning = [
+        node.warning,
+        'The selected model did not return a usable image. Cargo kept the response instead of inventing one; choose a provider with image generation enabled and retry.'
+      ]
+        .filter(Boolean)
+        .join(' ');
 
     if (result.error) Object.assign(node, { status: 'failed', error: result.error });
     else if (result.stopped) {

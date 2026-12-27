@@ -6,6 +6,12 @@ const { session } = require('electron');
 const rank = require('../utils/rank');
 
 const MODEL = 'gpt-6.3-astra';
+// A regular conversation should not silently spend money on a web search. This
+// catches requests where a person clearly expects live information or a link.
+const wants = query =>
+  /\b(search|look\s*up|find\s+(?:out|the|a|an)|browse|open\s+(?:this|the|a)?\s*link|visit\s+(?:this|the)?\s*(?:page|site|link)|latest|current|today|news|weather|price|score|who\s+is|where\s+is|when\s+is)\b/i.test(
+    String(query || '')
+  );
 const base = () => (process.env.CARGO_RESEARCH_BASE || 'https://api.openai.com/v1').replace(/\/+$/, '');
 const escape = text =>
   String(text).replace(/[<>&"]/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[char]);
@@ -40,7 +46,16 @@ const output = body =>
 
 const history = (query, entries) =>
   rank
-    .search(query, Array.isArray(entries) ? entries.slice(0, 500) : [], 8)
+    .search(
+      String(query || '')
+        .replace(
+          /\b(search|look\s*up|find\s+out|browse|latest|current|today|news|weather|price|score)\b/gi,
+          ' '
+        )
+        .trim() || query,
+      Array.isArray(entries) ? entries.slice(0, 500) : [],
+      8
+    )
     .filter(entry => /^https?:/i.test(entry.url || ''))
     .map(entry => ({
       title: String(entry.title || 'Untitled').slice(0, 240),
@@ -110,3 +125,4 @@ module.exports = async ({ query, history: visits, key, enabled, emit, signal }) 
 };
 
 module.exports.model = MODEL;
+module.exports.wants = wants;

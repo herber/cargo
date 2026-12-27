@@ -72,16 +72,19 @@ test('shared research and matching history reach the selected provider', { timeo
   );
   await change('Model', 'answer-1');
   await t.ui.until(`JSON.parse(localStorage.settings).chatModels.custom == 'answer-1'`);
-  await t.ui.eval(
-    `['Research for every provider', 'Share matching visited pages'].forEach(label => { const box = document.querySelector('.settings-page [aria-label="' + label + '"]'); box.checked = true; box.dispatchEvent(new Event('change')); })`
-  );
+  await t.ui.eval(`(() => {
+    const box = document.querySelector('.settings-page [aria-label="Share matching visited pages"]');
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+  })()`);
+  await t.ui.until(`JSON.parse(localStorage.settings).chatHistory == true`);
   await t.app.inMain(
     `process.env.CARGO_OFFLINE = ''; process.env.CARGO_RESEARCH_BASE = ${JSON.stringify(base)}; 1`
   );
   await t.key('Escape');
   await t.click('.chat-button');
   const before = t.site.hits.length;
-  await t.say('rail');
+  await t.say('Latest rail');
   await t.ui.until(`document.querySelector('.answer').textContent.trim() == 'Research ready.'`);
   const searched = requests.find(request => request.url == '/v1/responses');
   assert.equal(searched.body.model, 'gpt-6.3-astra');
