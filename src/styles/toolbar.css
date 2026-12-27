@@ -1,11 +1,16 @@
 /* Toolbar */
 #titlebar {
   display: grid;
+  position: relative;
+  z-index: 2;
   align-items: center;
   gap: 8px;
   flex: none;
   height: var(--bar);
   padding: 0 8px;
+  /* Keep the browser controls distinct from a site's own header, even when
+     the page color deliberately flows into the toolbar. */
+  box-shadow: 0 1px 0 var(--toolbar-edge, var(--line));
   transition: background 0.2s;
   /* Leaves room for the window's buttons, on both sides, so the middle is the middle */
   grid-template-columns: 1fr minmax(0, min(640px, 100% - 264px)) 1fr;
@@ -21,6 +26,7 @@
 }
 .tinted #titlebar {
   background: var(--page);
+  --toolbar-edge: color-mix(in oklab, var(--ink) 22%, transparent);
   --ink: #1b1b1f;
   --soft: #1b1b1fb0;
   --hover: #00000014;
