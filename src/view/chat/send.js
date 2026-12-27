@@ -139,6 +139,15 @@ module.exports = (emitter, state, ui) => {
     ui.drawComposer();
 
     try {
+      for (const item of known.filter(item => item.github)) {
+        try {
+          const profile = await api.invoke('github-profile', item.github);
+          item.text = profile.text;
+        } catch (err) {
+          item.text = `<github_profile note="Cargo could not load this public profile">${item.github}</github_profile>`;
+          emitter.emit('toast', { text: `GitHub context: ${err.message.replace(/^.*?Error: /, '')}` });
+        }
+      }
       const content = await ui.blocks(list);
       const prompt = skill ? `${skill.skill.prompt}${text ? `\n\n${text}` : ''}` : text;
       content.push({ type: 'text', text: prompt || 'What is this?' });

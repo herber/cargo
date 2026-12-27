@@ -44,6 +44,7 @@ const read = file => {
 };
 
 module.exports = bus => {
+  bus.handle('github-profile', (ev, handle) => require('../github-profile').get(handle));
   bus.handle('pick-files', async ev => {
     const { filePaths } = await dialog.showOpenDialog(BrowserWindow.fromWebContents(ev.sender), {
       properties: ['openFile', 'multiSelections']

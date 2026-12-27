@@ -22,7 +22,14 @@ module.exports = (emitter, state, ui) => {
     grow();
   };
 
-  const icons = { quote: 'reply', about: 'user', todos: 'todo' };
+  const icons = {
+    quote: 'reply',
+    about: 'user',
+    todos: 'todo',
+    notes: 'note',
+    github: 'code',
+    linkedin: 'user'
+  };
   const chip = (a, remove) =>
     html`<span class="chip ${a.auto ? 'auto' : ''}" title="${a.url || a.text || a.title}">${a.view ? state.favicon(a.view) : icon(icons[a.kind] || 'clip')}<span>${a.title}</span><button title="Remove" onclick=${remove}>${icon('close')}</button></span>`;
 

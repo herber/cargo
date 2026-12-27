@@ -68,6 +68,7 @@ const validChannels = {
     'chat-remove',
     'chat-key',
     'chat-models',
+    'github-profile',
     'chat-send',
     'skill-import',
     'extensions',

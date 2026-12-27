@@ -5,7 +5,7 @@ const { recorder } = require('../custom');
 const { shortcuts } = require('../../utils/shortcuts');
 const { agents } = require('../../utils/agents');
 const store = require('../utils/store');
-const { QUESTIONS, about } = require('../chat/you');
+const { QUESTIONS, about, personal } = require('../chat/you');
 const { mac, api } = require('./kit');
 
 module.exports = (emitter, state, kit) => {
@@ -106,6 +106,46 @@ module.exports = (emitter, state, kit) => {
       return html`<div class="setting wide"><span>${label}</span>${field}</div>`;
     });
 
+  const personalContext = () => {
+    const field = (key, label, hint, rows = 2) => {
+      const input = html`<textarea class="field" rows="${rows}" placeholder="${hint}" aria-label="${label}"></textarea>`;
+      input.value = personal()[key] || '';
+      input.addEventListener('input', () => {
+        store.set('personal-context', { ...personal(), [key]: input.value });
+        emitter.emit('about-changed');
+      });
+      return html`<div class="setting wide"><span>${label}</span>${input}</div>`;
+    };
+    return [
+      html`<h2>Personal context</h2>`,
+      html`<p class="hint">Each source is off until you explicitly enable it. Cargo shows it as a removable chip before the first message that includes it.</p>`,
+      kit.card(
+        kit.toggle(
+          'chatContextNotes',
+          'Share selected notes',
+          'Includes up to six recent local notes in a chat. Notes stay on this Mac unless this is enabled.'
+        ),
+        kit.toggle(
+          'chatContextGithub',
+          'Share my public GitHub profile',
+          'Fetches the public profile and recent public repositories for this handle when a new chat needs context.'
+        ),
+        field('github', 'GitHub handle or profile URL', 'octocat'),
+        kit.toggle(
+          'chatContextLinkedin',
+          'Share my LinkedIn profile summary',
+          'Only the text you paste below is shared. Cargo never signs in to or scrapes LinkedIn.'
+        ),
+        field(
+          'linkedin',
+          'LinkedIn profile summary',
+          'Paste the headline, experience, or details you consent to share.',
+          4
+        )
+      )
+    ];
+  };
+
   const chatSection = [
     'Chat',
     'chat',
@@ -142,7 +182,8 @@ module.exports = (emitter, state, kit) => {
           'Sent to whoever answers, with the first message of a chat. Kept on this computer otherwise.'
         ),
         kit.toggle('chatTodos', 'Add your to-dos', 'So chat knows what is on your list.')
-      )
+      ),
+      ...personalContext()
     ]
   ];
 

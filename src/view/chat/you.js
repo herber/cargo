@@ -12,6 +12,7 @@ const QUESTIONS = [
 
 const about = () => store.get('about-you', {});
 const todos = () => store.get('todos', []);
+const personal = () => store.get('personal-context', {});
 
 const safe = text => String(text).replace(/[<>]/g, c => ({ '<': '&lt;', '>': '&gt;' })[c]);
 const texts = {
@@ -22,11 +23,30 @@ const texts = {
   todos: () =>
     todos()
       .map(t => `- [${t.done ? 'x' : ' '}] ${safe(t.text)}`)
-      .join('\n')
+      .join('\n'),
+  notes: () =>
+    store
+      .get('notes', [])
+      .slice()
+      .sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0))
+      .slice(0, 6)
+      .map(
+        note => `# ${safe(note.title || 'Untitled note')}\n${safe(String(note.text || '').slice(0, 1800))}`
+      )
+      .join('\n\n')
+      .slice(0, 9000),
+  github: () => String(personal().github || '').trim(),
+  linkedin: () =>
+    String(personal().linkedin || '')
+      .trim()
+      .slice(0, 9000)
 };
 const kinds = {
   about: { on: 'chatAbout', tag: 'about_me', title: 'About you' },
-  todos: { on: 'chatTodos', tag: 'todos', title: 'To-dos' }
+  todos: { on: 'chatTodos', tag: 'todos', title: 'To-dos' },
+  notes: { on: 'chatContextNotes', tag: 'my_notes', title: 'My notes' },
+  github: { on: 'chatContextGithub', tag: 'github_profile', title: 'Public GitHub profile' },
+  linkedin: { on: 'chatContextLinkedin', tag: 'linkedin_profile', title: 'LinkedIn profile summary' }
 };
 
 module.exports = (emitter, state, ui) => {
@@ -41,7 +61,18 @@ module.exports = (emitter, state, ui) => {
       const text = texts[kind]();
       const sent = before.findLast(n => n.context && kind in n.context);
       if (text == (sent ? sent.context[kind] : '')) return [];
-      return [{ kind, title, is: text, text: `<${tag}>\n${text || '(empty now)'}\n</${tag}>` }];
+      return [
+        {
+          kind,
+          title,
+          is: text,
+          // GitHub is fetched on demand from its public API, after the toggle
+          // is enabled. The fetched profile is stored in this message, so later
+          // replies retain the same context without more network requests.
+          github: kind == 'github' ? text : null,
+          text: `<${tag}>\n${text || '(empty now)'}\n</${tag}>`
+        }
+      ];
     });
   };
 
@@ -52,4 +83,4 @@ module.exports = (emitter, state, ui) => {
 
   Object.assign(ui, { context });
 };
-Object.assign(module.exports, { QUESTIONS, about, todos });
+Object.assign(module.exports, { QUESTIONS, about, todos, personal });

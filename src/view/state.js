@@ -63,6 +63,9 @@ const DEFAULTS = {
   chatHistory: false, // share matching visited-page titles and addresses with chat
   chatAbout: true, // what you wrote about yourself goes along
   chatTodos: true, // and so do your to-dos
+  chatContextNotes: false, // each personal source needs a separate consent choice
+  chatContextGithub: false,
+  chatContextLinkedin: false,
   syncBookmarks: true,
   syncSettings: true,
   syncSkills: true, // kept in your account, once you have one
