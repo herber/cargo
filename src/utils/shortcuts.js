@@ -79,6 +79,7 @@ const shortcuts = [
   { id: 'extensions-toggle', keys: ['mod+shift+x'], label: 'Extensions', menu: 'Library' },
   { id: 'site-toggle', keys: [], label: 'About this website', menu: 'Library' },
   { id: 'settings-toggle', keys: ['mod+,'], label: 'Settings', menu: 'Library' },
+  { id: 'studio-open', keys: [], label: 'Open Studio documentation', menu: 'Library' },
   { id: 'webview-about', keys: ['mod+shift+a'], label: 'Open about page', menu: 'Library' }
 ];
 

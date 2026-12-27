@@ -19,7 +19,8 @@ module.exports = (emitter, state) => {
       .concat(
         { title: 'Save as PDF', url: '', id: 'page-pdf' },
         { title: 'Open PDF…', url: '', id: 'pdf-open' },
-        { title: 'Export tabs as Markdown', url: '', id: 'tabs-export' }
+        { title: 'Export tabs as Markdown', url: '', id: 'tabs-export' },
+        { title: 'Open Studio documentation', url: '', id: 'studio-open' }
       );
 
   const suggest = (text, bar) => {

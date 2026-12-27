@@ -70,6 +70,20 @@ const crash = emitter =>
 // The conversation moves in here from beside the page, see chat/panel.js.
 const chat = () => html`<div class="page chat-page"></div>`;
 
+const studio = emitter => html`<div class="page studio-page" tabindex="-1"><div>
+  <p class="eyebrow">Cargo Studio</p>
+  <h1>Create with your AI provider</h1>
+  <p>Cargo sends the request to the model you selected in Chat. The provider creates the work; Cargo gives you a safe preview and a file you can keep.</p>
+  <div class="studio-cards">
+    <section><h2>Images</h2><p>Ask a provider with image generation enabled. Cargo displays the returned image link in the chat.</p><button class="btn" onclick=${() => emitter.emit('chat-draft', 'Create an image of ')}>Create image</button></section>
+    <section><h2>Landing pages</h2><p>Preview provider-generated, standalone HTML in Cargo’s sandbox and save it as an HTML file.</p><button class="btn" onclick=${() => emitter.emit('chat-draft', 'Create a landing page for ')}>Create landing page</button></section>
+    <section><h2>Pitch decks and PPTs</h2><p>Present the deck in Cargo, then export a fully editable PowerPoint file.</p><button class="btn" onclick=${() => emitter.emit('chat-draft', 'Create a pitch deck for ')}>Create pitch deck</button></section>
+  </div>
+  <h2>Choosing a provider</h2>
+  <p>Use Chat settings to choose a built-in provider or <b>Custom</b> for an OpenAI-compatible API such as BigSip. Cargo checks the model and attachments it can verify. Generation capabilities remain the provider’s responsibility, so Cargo clearly keeps the original response if the provider cannot produce an artifact.</p>
+  <p>Videos are intentionally not part of Studio yet.</p>
+</div></div>`;
+
 const about = () => html`<div class="page about-page">${train()}<div>
   <h1>Cargo</h1>
   <p>A browser with almost no UI.</p>
@@ -91,6 +105,12 @@ const about = () => html`<div class="page about-page">${train()}<div>
 </div></div>`;
 
 // Pages with an address of their own, like about.cargo.
-const titles = { home: 'New Tab', about: 'About Cargo', settings: 'Settings', chat: 'Chat' };
+const titles = {
+  home: 'New Tab',
+  about: 'About Cargo',
+  settings: 'Settings',
+  chat: 'Chat',
+  studio: 'Studio'
+};
 
-module.exports = { home, about, chat, error, crash, mac, titles };
+module.exports = { home, about, chat, studio, error, crash, mac, titles };

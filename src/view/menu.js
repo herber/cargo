@@ -96,6 +96,7 @@ module.exports = (emitter, state) => {
         entry('downloads-toggle'),
         '-',
         { label: 'Export tabs as Markdown', run: () => emitter.emit('tabs-export') },
+        entry('studio-open'),
         entry('extensions-toggle'),
         entry('settings-toggle'),
         entry('webview-about')

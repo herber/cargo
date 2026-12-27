@@ -78,7 +78,7 @@ const squeezed = async (base, model, messages) => {
   return null;
 };
 
-module.exports = async ({ provider, base: custom, model, key, messages, research, signal, emit }) => {
+module.exports = async ({ provider, base: custom, model, key, messages, research, studio, signal, emit }) => {
   const about = providers[provider];
   const base = address(provider, custom);
   if (!base)
@@ -120,7 +120,7 @@ module.exports = async ({ provider, base: custom, model, key, messages, research
   let images;
   let sent;
   try {
-    sent = [{ role: 'system', content: chatPrompt({ research }) }, ...convert(messages, about)];
+    sent = [{ role: 'system', content: chatPrompt({ research, studio }) }, ...convert(messages, about)];
     images = sent.some(m => Array.isArray(m.content) && m.content.some(p => p.type == 'image_url'));
     if (images) {
       const it = (await list(where).catch(() => [])).find(m => m.id == model);
@@ -142,7 +142,7 @@ module.exports = async ({ provider, base: custom, model, key, messages, research
         const [, first, ...rest] = sent;
         const parts =
           typeof first.content == 'string' ? [{ type: 'text', text: first.content }] : first.content;
-        const all = [{ type: 'text', text: chatPrompt({ research }) }, ...parts];
+        const all = [{ type: 'text', text: chatPrompt({ research, studio }) }, ...parts];
         sent = [
           {
             role: 'user',

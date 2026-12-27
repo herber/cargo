@@ -110,6 +110,14 @@ const render = (source, { open = () => {}, copy = () => {} } = {}) => {
           el('pre', '', [el('code', '', [text])])
         ])
       );
+    } else if ((m = /^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)\s*$/.exec(line))) {
+      const image = el('img', 'generated-image');
+      image.alt = m[1];
+      image.src = m[2];
+      image.loading = 'lazy';
+      image.referrerPolicy = 'no-referrer';
+      out.append(el('figure', 'generated-image-frame', [image, m[1] ? el('figcaption', '', [m[1]]) : '']));
+      i++;
     } else if ((m = /^(#{1,6})\s+(.*)$/.exec(line))) {
       out.append(el(`h${Math.min(6, m[1].length + 2)}`, '', inline(m[2].replace(/\s+#+$/, ''), open)));
       i++;

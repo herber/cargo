@@ -97,6 +97,23 @@
   text-underline-offset: 2px;
   cursor: pointer;
 }
+.generated-image-frame {
+  width: fit-content;
+  max-width: 100%;
+}
+.generated-image {
+  display: block;
+  max-width: min(100%, 640px);
+  max-height: 560px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--faint);
+}
+.generated-image-frame figcaption {
+  margin-top: 5px;
+  color: var(--soft);
+  font-size: 12px;
+}
 .answer blockquote {
   padding-left: 12px;
   border-left: 2px solid var(--line);

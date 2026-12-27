@@ -55,6 +55,7 @@ module.exports = (emitter, state, tabs) => {
     emitter.emit('page-leave');
   });
   emitter.on('webview-about', () => emitter.emit('page-open', { page: 'about' }));
+  emitter.on('studio-open', () => emitter.emit('page-open', { page: 'studio' }));
 
   emitter.on('navigate', ({ slug, expand, tab }) => {
     const target = resolve(slug, { engine: state.settings.engine, expand });

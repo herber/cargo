@@ -5,6 +5,7 @@ const markdown = require('./markdown');
 const { host } = require('../../utils/address');
 const { providers } = require('../../utils/providers');
 const { api } = require('./panel');
+const studio = require('../../utils/studio');
 
 module.exports = (emitter, state, ui) => {
   const who = node => providers[node.by || 'claude'].name;
@@ -15,6 +16,17 @@ module.exports = (emitter, state, ui) => {
       split: Boolean(ev && ev.altKey)
     });
   const copy = text => api.send('copy', text);
+
+  const artifacts = node => {
+    if (node.role != 'assistant' || !node.text) return null;
+    const deck = studio.deck(node.text);
+    const landing = studio.landing(node.text);
+    if (!deck && !landing) return null;
+    return html`<div class="artifacts">
+      ${deck ? html`<button class="btn primary" onclick=${() => emitter.emit('studio-present', deck)}>Present deck</button>` : ''}
+      ${landing ? html`<button class="btn primary" onclick=${() => emitter.emit('studio-landing', landing)}>Preview landing page</button>` : ''}
+    </div>`;
+  };
 
   const sources = node => {
     const found = new Map();
@@ -79,6 +91,8 @@ module.exports = (emitter, state, ui) => {
     if (node.stop == 'max_tokens')
       box.appendChild(html`<div class="notice">The answer reached its maximum length.</div>`);
     if (node.warning) box.appendChild(html`<div class="notice"><b>Warning</b> ${node.warning}</div>`);
+    const created = artifacts(node);
+    if (created) box.appendChild(created);
     if (node.error) box.appendChild(problem(node));
     return box;
   };

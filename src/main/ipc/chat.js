@@ -76,7 +76,10 @@ module.exports = bus => {
 
   bus.handle(
     'chat-send',
-    async (ev, { id, messages, search, research: wantsResearch, history, query, provider, model, base }) => {
+    async (
+      ev,
+      { id, messages, search, research: wantsResearch, history, query, provider, model, base, studio }
+    ) => {
       const abort = new AbortController();
       const name = `${ev.sender.id}:${id}`;
       running.set(name, abort);
@@ -114,7 +117,8 @@ module.exports = bus => {
           messages,
           search,
           research: wantsResearch,
-          researchKey
+          researchKey,
+          studio
         });
         if (compatibility.error) return { ...compatibility, all: [] };
         const found = await research({
@@ -147,6 +151,7 @@ module.exports = bus => {
           messages: enriched,
           search,
           research: Boolean(found.text),
+          studio,
           signal: abort.signal,
           emit
         });

@@ -27,7 +27,7 @@ const result = (status, detail, warnings = [], suggestions = []) => ({
   suggestions
 });
 
-module.exports = async ({ provider, base, key, model, messages, search, research, researchKey }) => {
+module.exports = async ({ provider, base, key, model, messages, search, research, researchKey, studio }) => {
   const about = providers[provider];
   const selected = provider == 'claude' ? model || 'claude-opus-5-6' : model;
   const promptParts = parts(messages);
@@ -85,6 +85,17 @@ module.exports = async ({ provider, base, key, model, messages, search, research
       'Shared web research needs a saved OpenAI API key. This prompt will be answered without live web results.'
     );
     suggestions.push('Save an OpenAI API key in Chat settings, or turn off shared research.');
+  }
+  if (studio) {
+    const artifact = require('../utils/studio').TYPES[studio];
+    if (artifact) {
+      warnings.push(
+        `Cargo can request a ${artifact.label}, but ${about.name} does not publish a portable capability flag for native artifact generation.`
+      );
+      suggestions.push(
+        'Use a model with the provider’s image, code, or presentation generation feature enabled. Cargo will preview or export the artifact only when the provider returns the documented format.'
+      );
+    }
   }
   if (images && (!info || info.sees === undefined)) {
     warnings.push(`${about.name} has not reported whether ${selected} can read images.`);

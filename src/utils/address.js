@@ -16,7 +16,7 @@ const sites = {
   npm: { name: 'npm', url: 'https://www.npmjs.com/search?q=' }
 };
 
-const cargo = /^(?:https?:\/\/)?(home|about|settings|chat)\.cargo(?:\/(\w*))?\/?$/i;
+const cargo = /^(?:https?:\/\/)?(home|about|settings|chat|studio)\.cargo(?:\/(\w*))?\/?$/i;
 
 const label = /^[\p{L}\p{N}_](?:[\p{L}\p{N}_-]*[\p{L}\p{N}_])?$/u;
 const ipv4 = /^(\d{1,3})(\.\d{1,3}){3}$/;

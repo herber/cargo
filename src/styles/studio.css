@@ -1,0 +1,152 @@
+.studio-page {
+  padding: 56px 28px;
+  user-select: text;
+}
+.studio-page > div {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.studio-page h1 {
+  margin: 8px 0 12px;
+  font-size: 28px;
+  font-weight: 650;
+}
+.studio-page > div > p {
+  max-width: 650px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.studio-page h2 {
+  margin: 32px 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.eyebrow {
+  color: var(--accent) !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.studio-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 28px;
+}
+.studio-cards section {
+  display: flex;
+  flex-direction: column;
+  min-height: 174px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+}
+.studio-cards h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.studio-cards p {
+  flex: 1;
+  margin: 8px 0 16px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.studio-cards .btn {
+  align-self: flex-start;
+}
+.artifacts {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.studio-panel {
+  width: min(1000px, calc(100vw - 32px));
+  max-height: min(760px, calc(100vh - 48px));
+}
+.studio-preview {
+  flex: 1;
+  overflow: hidden;
+  padding: 0 12px 12px;
+}
+.studio-frame {
+  display: block;
+  width: 100%;
+  min-height: 540px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+.deck-stage {
+  min-height: 500px;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--faint);
+}
+.deck-slide {
+  position: relative;
+  width: min(100%, 860px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--deck-background);
+  color: var(--deck-foreground);
+  box-shadow: var(--float);
+}
+.deck-rule {
+  height: 10px;
+  background: var(--deck-accent);
+}
+.deck-content {
+  padding: 58px 62px;
+}
+.deck-content h2 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 44px);
+  line-height: 1.12;
+}
+.deck-subtitle {
+  margin-top: 22px;
+  font-size: clamp(15px, 2vw, 23px);
+  opacity: 0.8;
+}
+.deck-content ul {
+  margin-top: 32px;
+  padding-left: 26px;
+  font-size: clamp(14px, 2vw, 22px);
+  line-height: 1.5;
+}
+.deck-content li + li {
+  margin-top: 12px;
+}
+.deck-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deck-controls .deck-count {
+  margin-right: auto;
+  color: var(--soft);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .studio-page {
+    padding: 36px 18px;
+  }
+  .studio-cards {
+    grid-template-columns: 1fr;
+  }
+  .studio-cards section {
+    min-height: auto;
+  }
+  .studio-frame {
+    min-height: 420px;
+  }
+  .deck-stage {
+    min-height: auto;
+  }
+}

@@ -28,6 +28,7 @@ const parts = [
   require('./view/develop'),
   require('./view/claude'),
   require('./view/chat'),
+  require('./view/studio'),
   require('./view/edge'),
   require('./view/hints'),
   require('./view/keyboard'),

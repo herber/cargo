@@ -30,7 +30,7 @@ const withoutThinking = messages =>
       : m
   );
 
-module.exports = async ({ key, messages, search, research, signal, emit }) => {
+module.exports = async ({ key, messages, search, research, studio, signal, emit }) => {
   // Without a saved key the SDK looks for ANTHROPIC_API_KEY or `ant auth login`.
   let client;
   try {
@@ -48,7 +48,7 @@ module.exports = async ({ key, messages, search, research, signal, emit }) => {
       {
         model: MODEL,
         max_tokens: 64000,
-        system: chatPrompt({ search, research }),
+        system: chatPrompt({ search, research, studio }),
         cache_control: { type: 'ephemeral' },
         thinking: { type: 'adaptive', display: 'summarized' },
         output_config: { effort: 'medium' },

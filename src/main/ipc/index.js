@@ -5,6 +5,7 @@ const parts = [
   require('./chat'),
   require('./window'),
   require('./page'),
+  require('./studio'),
   require('./develop'),
   require('./data'),
   require('./extensions')

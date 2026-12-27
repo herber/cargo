@@ -1,7 +1,7 @@
 {
   "name": "cargo",
   "productName": "Cargo",
-  "version": "0.1.0-beta.8",
+  "version": "0.1.0-beta.9",
   "description": "A browser with a really thin ui - Beta Release",
   "license": "MIT",
   "repository": "herber/cargo",
@@ -12,7 +12,7 @@
     "url": "http://tobihrbr.com"
   },
   "scripts": {
-    "test": "npm run lint && node --test tests/unit.test.js tests/tidy.test.js tests/agents.test.js && npm run bundle && npm run test:app",
+    "test": "npm run lint && node --test tests/unit.test.js tests/tidy.test.js tests/agents.test.js tests/studio.test.js && npm run bundle && npm run test:app",
     "test:app": "node -e \"require('electron')\" && node --test --test-force-exit --test-concurrency=${TEST_APPS:-4} tests/app/*.test.js",
     "lint": "eslint . && prettier --check --log-level warn .",
     "format": "prettier --write .",
@@ -127,5 +127,8 @@
   },
   "overrides": {
     "tar": "^8.2.0"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
   }
 }

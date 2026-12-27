@@ -1,6 +1,7 @@
 // Sending a message and writing down the answer.
 const skills = require('../skills');
 const store = require('../utils/store');
+const studio = require('../../utils/studio');
 const tree = require('./tree');
 const { api, id } = require('./panel');
 
@@ -66,7 +67,8 @@ module.exports = (emitter, state, ui) => {
         query: parent.text,
         provider,
         model: chatModels[provider],
-        base: chatBase
+        base: chatBase,
+        studio: node.studio || null
       });
     } catch (err) {
       result = { error: { code: 'app', message: err.message } };
@@ -122,6 +124,7 @@ module.exports = (emitter, state, ui) => {
     const its = ui.chat;
     const skill = skills.parse(said);
     const text = skill ? skill.rest : said;
+    const artifact = studio.intent(text);
     const to = ui.target;
     ui.input.value = '';
     ui.attached = [];
@@ -156,6 +159,7 @@ module.exports = (emitter, state, ui) => {
         content,
         ...(known.length ? { context: Object.fromEntries(known.map(k => [k.kind, k.is])) } : {}),
         skill: skill ? skill.skill.name : null,
+        studio: artifact,
         attachments: list.map(({ kind, title: name, url, cut }) => ({ kind, title: name, url, cut }))
       });
       if (!ui.chat.title)
@@ -175,6 +179,7 @@ module.exports = (emitter, state, ui) => {
         role: 'assistant',
         text: '',
         content: null,
+        studio: artifact,
         status: waiting ? 'queued' : 'writing'
       });
       ui.target = thread ? { thread } : null;

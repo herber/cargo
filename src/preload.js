@@ -60,6 +60,7 @@ const validChannels = {
     'download-pdf',
     'pdf-open',
     'export',
+    'studio-ppt',
     'pick-files',
     'chat-list',
     'chat-load',
