@@ -32,3 +32,15 @@ test('GitHub SKILL.md links are normalized without allowing arbitrary hosts', ()
   );
   assert.throws(() => skill.github('https://example.com/SKILL.md'), /github\.com/i);
 });
+
+test('public GitHub repository links can be safely resolved before import', () => {
+  assert.deepEqual(skill.repository('https://github.com/kaankiziltug/logo-design-skill'), {
+    owner: 'kaankiziltug',
+    repo: 'logo-design-skill'
+  });
+  assert.deepEqual(skill.repository('https://github.com/alexyc9381/court-skill.git/'), {
+    owner: 'alexyc9381',
+    repo: 'court-skill'
+  });
+  assert.throws(() => skill.repository('https://example.com/skill'), /GitHub repository/i);
+});

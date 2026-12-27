@@ -62,4 +62,22 @@ const github = address => {
   throw new Error('Paste the direct SKILL.md file URL from github.com or raw.githubusercontent.com.');
 };
 
-module.exports = { MAX, read, github };
+// A repository link is useful for people, while a direct SKILL.md link is useful
+// for fetching. Keep this deliberately narrow: the importer only ever follows
+// public GitHub repositories, not arbitrary URLs from a skill's instructions.
+const repository = address => {
+  let url;
+  try {
+    url = new URL(String(address || '').trim());
+  } catch (err) {
+    throw new Error('Paste a public GitHub repository or SKILL.md URL.', { cause: err });
+  }
+  if (url.protocol != 'https:' || url.hostname != 'github.com')
+    throw new Error('Skills must come from a public GitHub repository over HTTPS.');
+  const [owner, repo, ...rest] = url.pathname.split('/').filter(Boolean);
+  if (!owner || !repo || rest[0] == 'blob')
+    throw new Error('Paste a GitHub repository URL or a direct SKILL.md file URL.');
+  return { owner, repo: repo.replace(/\.git$/i, '') };
+};
+
+module.exports = { MAX, read, github, repository };

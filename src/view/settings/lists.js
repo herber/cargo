@@ -47,7 +47,7 @@ module.exports = (emitter, state, kit) => {
   const skillList = () => {
     const box = html`<div class="stack"></div>`;
     const draw = () => {
-      const source = html`<input type="url" class="field" placeholder="https://github.com/owner/repo/blob/main/path/SKILL.md" aria-label="GitHub SKILL.md URL">`;
+      const source = html`<input type="url" class="field" placeholder="https://github.com/owner/repo or …/SKILL.md" aria-label="GitHub skill or repository URL">`;
       const name = html`<input type="text" class="field" placeholder="name" aria-label="Skill name">`;
       const prompt = html`<textarea class="field" rows="3" placeholder="What should it do?" aria-label="Skill prompt"></textarea>`;
       const importSkill = async () => {
@@ -85,7 +85,7 @@ module.exports = (emitter, state, kit) => {
               draw();
             }}>${icon('trash')}</button></div>`
         ),
-        html`<div class="new-skill skill-import"><label>Import a GitHub Claude Skill${source}</label><small>Imports the SKILL.md instructions only. Cargo never runs a skill’s scripts, opens its references, or grants it browser access.</small><button class="btn" onclick=${importSkill}>Import skill</button></div>`,
+        html`<div class="new-skill skill-import"><label>Import a GitHub Agent Skill${source}</label><small>Paste a public repository or direct SKILL.md link. Cargo imports one instruction file only; it never runs a skill’s scripts, opens its references, or grants it browser access.</small><button class="btn" onclick=${importSkill}>Import skill</button></div>`,
         html`<div class="new-skill">${name}${prompt}<button class="btn" onclick=${add}>Add skill</button></div>`
       );
     };
