@@ -204,6 +204,40 @@
   color: var(--soft);
   font-size: 12px;
 }
+.warning-notice summary,
+.compatibility summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.warning-notice summary::-webkit-details-marker,
+.compatibility summary::-webkit-details-marker {
+  display: none;
+}
+.warning-notice summary span,
+.compatibility summary > span {
+  color: var(--soft);
+}
+.warning-notice summary span::before,
+.compatibility summary > span::before {
+  content: '· ';
+}
+.warning-notice:not([open]) summary span,
+.compatibility:not([open]) summary > span {
+  font-size: 0;
+}
+.warning-notice:not([open]) summary span::before,
+.compatibility:not([open]) summary > span::before {
+  content: 'Click to expand';
+  font-size: 12px;
+}
+.warning-notice p {
+  margin-top: 4px;
+}
 .notice b,
 .diagnostic b,
 .problem > p b {
@@ -212,8 +246,6 @@
   font-weight: 600;
 }
 .compatibility {
-  display: grid;
-  gap: 4px;
   margin-top: 12px;
   padding: 9px 12px;
   border-left: 2px solid var(--accent);
@@ -226,8 +258,13 @@
 .compatibility.unsupported {
   border-left-color: var(--soft);
 }
-.compatibility > strong {
+.compatibility summary > strong {
   color: var(--ink);
+}
+.compatibility-body {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
 }
 .diagnostic {
   display: flex;

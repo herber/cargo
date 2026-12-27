@@ -68,11 +68,12 @@ module.exports = (emitter, state, ui) => {
     if (node.compatibility) {
       const check = node.compatibility;
       box.appendChild(
-        html`<div class="compatibility ${check.status}" role="note">
-          <strong>${check.title}</strong><span>${check.detail}</span>
-          ${check.warnings.map(warning => html`<p class="diagnostic warning"><b>Warning</b>${warning}</p>`)}
-          ${check.suggestions.map(suggestion => html`<p class="diagnostic suggestion"><b>Suggestion</b>${suggestion}</p>`)}
-        </div>`
+        html`<details class="compatibility ${check.status}" role="note" open>
+          <summary><strong>${check.title}</strong><span>Click to minimize</span></summary>
+          <div class="compatibility-body"><span>${check.detail}</span>
+            ${check.warnings.map(warning => html`<p class="diagnostic warning"><b>Warning</b>${warning}</p>`)}
+            ${check.suggestions.map(suggestion => html`<p class="diagnostic suggestion"><b>Suggestion</b>${suggestion}</p>`)}</div>
+        </details>`
       );
     }
     const links = sources(node);
@@ -90,7 +91,11 @@ module.exports = (emitter, state, ui) => {
       box.appendChild(html`<div class="notice">${who(node)} declined to answer this.</div>`);
     if (node.stop == 'max_tokens')
       box.appendChild(html`<div class="notice">The answer reached its maximum length.</div>`);
-    if (node.warning) box.appendChild(html`<div class="notice"><b>Warning</b> ${node.warning}</div>`);
+    if (node.warning)
+      box.appendChild(html`<details class="notice warning-notice" open>
+        <summary><b>Warning</b><span>Click to minimize</span></summary>
+        <p>${node.warning}</p>
+      </details>`);
     const created = artifacts(node);
     if (created) box.appendChild(created);
     if (node.error) box.appendChild(problem(node));

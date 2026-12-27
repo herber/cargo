@@ -18,6 +18,10 @@ describe('Studio', { concurrency: 1, timeout: 300000 }, () => {
     await t.click('.chat-button');
     await t.say('Create a pitch deck for Cargo');
     assert.match(t.ai.requests.at(-1).body.system, /Cargo will render and export this editable deck/);
+    assert.equal(await t.ui.eval(`document.querySelector('.compatibility').open`), true);
+    await t.click('.compatibility summary');
+    assert.equal(await t.ui.eval(`document.querySelector('.compatibility').open`), false);
+    await t.click('.compatibility summary');
     await t.click('.artifacts button');
     await t.ui.until(`document.querySelector('.deck-stage')`);
     assert.equal(await t.ui.eval(`document.querySelector('.deck-content h2').textContent`), 'Cargo pitch');
