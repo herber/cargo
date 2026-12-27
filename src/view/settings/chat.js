@@ -122,7 +122,7 @@ module.exports = (emitter, state, kit) => {
       kit.card(
         kit.toggle(
           'chatContextNotes',
-          'Share selected notes',
+          'Share recent notes',
           'Includes up to six recent local notes in a chat. Notes stay on this Mac unless this is enabled.'
         ),
         kit.toggle(
