@@ -5,6 +5,7 @@ const path = require('path');
 const { app, dialog, safeStorage, BrowserWindow } = require('electron');
 const chats = require('../chats');
 const { providers } = require('../../utils/providers');
+const research = require('../research');
 
 // One encrypted file per provider. Claude's kept its old name.
 const keyFile = id => {
@@ -73,65 +74,98 @@ module.exports = bus => {
     require('../completions').models({ provider, base, key: await readKey(provider) })
   );
 
-  bus.handle('chat-send', async (ev, { id, messages, search, provider, model, base }) => {
-    const abort = new AbortController();
-    const name = `${ev.sender.id}:${id}`;
-    running.set(name, abort);
-    const gone = () => abort.abort();
-    ev.sender.once('destroyed', gone);
+  bus.handle(
+    'chat-send',
+    async (ev, { id, messages, search, research: wantsResearch, history, query, provider, model, base }) => {
+      const abort = new AbortController();
+      const name = `${ev.sender.id}:${id}`;
+      running.set(name, abort);
+      const gone = () => abort.abort();
+      ev.sender.once('destroyed', gone);
 
-    // Many small pieces arrive per second; pass them on at most once a frame.
-    let queue = [];
-    let timer = null;
-    const flush = () => {
-      timer = null;
-      if (queue.length && !ev.sender.isDestroyed()) ev.sender.send('chat-event', id, queue);
-      queue = [];
-    };
-    const put = (list, event) => {
-      const last = list[list.length - 1];
-      if (last && last.type == event.type && event.type != 'status') last.text += event.text;
-      else list.push({ ...event });
-    };
-    const all = [];
-    const emit = event => {
-      put(queue, event);
-      put(all, event);
-      if (!timer) timer = setTimeout(flush, 16);
-    };
+      // Many small pieces arrive per second; pass them on at most once a frame.
+      let queue = [];
+      let timer = null;
+      const flush = () => {
+        timer = null;
+        if (queue.length && !ev.sender.isDestroyed()) ev.sender.send('chat-event', id, queue);
+        queue = [];
+      };
+      const put = (list, event) => {
+        const last = list[list.length - 1];
+        if (last && last.type == event.type && event.type != 'status') last.text += event.text;
+        else list.push({ ...event });
+      };
+      const all = [];
+      const emit = event => {
+        put(queue, event);
+        put(all, event);
+        if (!timer) timer = setTimeout(flush, 16);
+      };
 
-    try {
-      const key = await readKey(provider);
-      const compatibility = await require('../prompt-support')({
-        provider,
-        model,
-        base,
-        key,
-        messages,
-        search
-      });
-      if (compatibility.error) return { ...compatibility, all: [] };
-      // Loaded on first use, so it costs nothing at startup.
-      const answer = provider == 'claude' ? require('../../build/ai.js') : require('../completions');
-      const result = await answer({
-        provider,
-        model,
-        base,
-        key,
-        messages,
-        search,
-        signal: abort.signal,
-        emit
-      });
-      // The end can overtake the last pieces, so it brings everything again.
-      return { ...result, compatibility: compatibility.compatibility, all };
-    } finally {
-      clearTimeout(timer);
-      flush();
-      running.delete(name);
-      if (!ev.sender.isDestroyed()) ev.sender.removeListener('destroyed', gone);
+      try {
+        const key = await readKey(provider);
+        const researchKey = await readKey('openai');
+        const compatibility = await require('../prompt-support')({
+          provider,
+          model,
+          base,
+          key,
+          messages,
+          search,
+          research: wantsResearch,
+          researchKey
+        });
+        if (compatibility.error) return { ...compatibility, all: [] };
+        const found = await research({
+          query: String(query || '').slice(0, 4000),
+          history,
+          key: researchKey,
+          enabled: wantsResearch,
+          emit,
+          signal: abort.signal
+        });
+        const enriched = found.text
+          ? messages.map((message, index) =>
+              index != messages.length - 1
+                ? message
+                : {
+                    ...message,
+                    content: Array.isArray(message.content)
+                      ? [...message.content, { type: 'text', text: found.text }]
+                      : `${message.content}\n\n${found.text}`
+                  }
+            )
+          : messages;
+        // Loaded on first use, so it costs nothing at startup.
+        const answer = provider == 'claude' ? require('../../build/ai.js') : require('../completions');
+        const result = await answer({
+          provider,
+          model,
+          base,
+          key,
+          messages: enriched,
+          search,
+          research: Boolean(found.text),
+          signal: abort.signal,
+          emit
+        });
+        // The end can overtake the last pieces, so it brings everything again.
+        return {
+          ...result,
+          warning: [found.warning, result.warning].filter(Boolean).join(' ') || null,
+          sources: found.sources,
+          compatibility: compatibility.compatibility,
+          all
+        };
+      } finally {
+        clearTimeout(timer);
+        flush();
+        running.delete(name);
+        if (!ev.sender.isDestroyed()) ev.sender.removeListener('destroyed', gone);
+      }
     }
-  });
+  );
   bus.on('chat-stop', (ev, id) => {
     const abort = running.get(`${ev.sender.id}:${id}`);
     if (abort) abort.abort();

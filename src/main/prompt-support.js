@@ -27,7 +27,7 @@ const result = (status, detail, warnings = [], suggestions = []) => ({
   suggestions
 });
 
-module.exports = async ({ provider, base, key, model, messages, search }) => {
+module.exports = async ({ provider, base, key, model, messages, search, research, researchKey }) => {
   const about = providers[provider];
   const selected = provider == 'claude' ? model || 'claude-opus-5-6' : model;
   const promptParts = parts(messages);
@@ -80,11 +80,11 @@ module.exports = async ({ provider, base, key, model, messages, search }) => {
     return { compatibility, error: await blind(where, selected) };
   }
 
-  if (search && provider != 'claude') {
+  if (research && !researchKey) {
     warnings.push(
-      `Web search is unavailable with ${about.name}; this prompt will be answered without live web results.`
+      'Shared web research needs a saved OpenAI API key. This prompt will be answered without live web results.'
     );
-    suggestions.push('Switch to Claude for web search, or attach the page with @.');
+    suggestions.push('Save an OpenAI API key in Chat settings, or turn off shared research.');
   }
   if (images && (!info || info.sees === undefined)) {
     warnings.push(`${about.name} has not reported whether ${selected} can read images.`);
@@ -117,7 +117,7 @@ module.exports = async ({ provider, base, key, model, messages, search }) => {
   const status = warnings.length ? 'limited' : info ? 'supported' : 'unknown';
   const detail =
     status == 'supported'
-      ? `Cargo confirmed ${selected} supports the request format and detected features. This check does not guarantee answer quality.`
+      ? `Cargo confirmed ${selected} supports the request format and detected features.${research && researchKey ? ' Cargo will use OpenAI’s gpt-6.3-astra for read-only web research, then send its sources to this model.' : ''} This check does not guarantee answer quality.`
       : status == 'unknown'
         ? `Cargo could not verify ${selected}’s capabilities before sending. The provider will confirm whether it accepts the prompt.`
         : 'Cargo found limitations that may affect this prompt.';

@@ -59,6 +59,8 @@ const DEFAULTS = {
   chatBase: '', // address of a custom provider
   chatPage: true, // attach the current page to a chat
   chatSearch: true, // let Claude search the web
+  chatResearch: false, // use OpenAI web search before asking any provider
+  chatHistory: false, // share matching visited-page titles and addresses with chat
   chatAbout: true, // what you wrote about yourself goes along
   chatTodos: true, // and so do your to-dos
   syncBookmarks: true,

@@ -38,7 +38,7 @@ module.exports = (emitter, state, ui) => {
   const run = async node => {
     const its = ui.chat;
     const parent = its.nodes[node.parent];
-    const { provider, chatModels, chatBase, chatSearch } = state.settings;
+    const { provider, chatModels, chatBase, chatSearch, chatResearch, chatHistory } = state.settings;
     Object.assign(node, {
       by: provider,
       status: 'writing',
@@ -61,6 +61,9 @@ module.exports = (emitter, state, ui) => {
         id: node.id,
         messages: tree.messages(its, parent.id),
         search: chatSearch,
+        research: chatResearch,
+        history: chatHistory ? state.history().slice(0, 500) : [],
+        query: parent.text,
         provider,
         model: chatModels[provider],
         base: chatBase
@@ -75,6 +78,7 @@ module.exports = (emitter, state, ui) => {
     }
     if (result.text !== undefined) node.text = result.text;
     node.warning = result.warning || null;
+    node.research = result.sources || [];
     node.compatibility = result.compatibility || null;
     delete node.note;
     node.text = node.text.trim();

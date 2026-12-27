@@ -22,6 +22,8 @@ module.exports = (emitter, state, ui) => {
       for (const c of (block.type == 'text' && block.citations) || [])
         if (c.url && !found.has(c.url)) found.set(c.url, c.title || host(c.url));
     }
+    for (const source of node.research || [])
+      if (source.url && !found.has(source.url)) found.set(source.url, source.title || host(source.url));
     return [...found];
   };
 

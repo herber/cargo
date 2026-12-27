@@ -119,8 +119,18 @@ module.exports = (emitter, state, kit) => {
         ),
         kit.toggle(
           'chatSearch',
-          'Search the web',
-          'Only Claude can. With others, add the page you mean with @.'
+          'Let Claude search the web',
+          'Claude uses its own search tool when the question needs current information.'
+        ),
+        kit.toggle(
+          'chatResearch',
+          'Research for every provider',
+          'Cargo uses your saved OpenAI API key to find web sources without opening a tab, then gives the results to the model you selected. This can incur OpenAI charges.'
+        ),
+        kit.toggle(
+          'chatHistory',
+          'Share matching visited pages',
+          'Sends up to eight matching page titles and addresses to the selected AI. Page text stays on your Mac.'
         )
       ),
       html`<h2>About you</h2>`,
