@@ -47,8 +47,23 @@ module.exports = (emitter, state, kit) => {
   const skillList = () => {
     const box = html`<div class="stack"></div>`;
     const draw = () => {
+      const source = html`<input type="url" class="field" placeholder="https://github.com/owner/repo/blob/main/path/SKILL.md" aria-label="GitHub SKILL.md URL">`;
       const name = html`<input type="text" class="field" placeholder="name" aria-label="Skill name">`;
       const prompt = html`<textarea class="field" rows="3" placeholder="What should it do?" aria-label="Skill prompt"></textarea>`;
+      const importSkill = async () => {
+        if (!source.value.trim()) return;
+        try {
+          const imported = await window.electronAPI.invoke('skill-import', source.value);
+          skills.save([
+            ...skills.custom().filter(s => s.name != imported.name),
+            { ...imported, about: imported.about.slice(0, 240) }
+          ]);
+          emitter.emit('toast', { text: `Imported /${imported.name}` });
+          draw();
+        } catch (err) {
+          emitter.emit('toast', { text: err.message.replace(/^.*?Error: /, '') });
+        }
+      };
       const add = () => {
         const id = name.value
           .trim()
@@ -65,11 +80,12 @@ module.exports = (emitter, state, kit) => {
       box.replaceChildren(
         ...skills.custom().map(
           s =>
-            html`<div class="setting"><div><span>/${s.name}</span><small>${s.about}</small></div><button class="tool" title="Delete skill" onclick=${() => {
+            html`<div class="setting"><div><span>/${s.name}</span><small>${s.about}${s.source ? ' · GitHub' : ''}</small></div><button class="tool" title="Delete skill" onclick=${() => {
               skills.save(skills.custom().filter(x => x != s));
               draw();
             }}>${icon('trash')}</button></div>`
         ),
+        html`<div class="new-skill skill-import"><label>Import a GitHub Claude Skill${source}</label><small>Imports the SKILL.md instructions only. Cargo never runs a skill’s scripts, opens its references, or grants it browser access.</small><button class="btn" onclick=${importSkill}>Import skill</button></div>`,
         html`<div class="new-skill">${name}${prompt}<button class="btn" onclick=${add}>Add skill</button></div>`
       );
     };

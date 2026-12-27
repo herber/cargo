@@ -69,6 +69,7 @@ const validChannels = {
     'chat-key',
     'chat-models',
     'chat-send',
+    'skill-import',
     'extensions',
     'extensions-ready',
     'extension-install',

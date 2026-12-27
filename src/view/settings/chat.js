@@ -150,7 +150,7 @@ module.exports = (emitter, state, kit) => {
     'Skills',
     'slash',
     () => [
-      html`<p class="hint">Prompts you can reuse. Type / in a chat or in the command bar.</p>`,
+      html`<p class="hint">Prompts you can reuse. Type / in a chat or in the command bar. Import a public Claude/Agent Skill from GitHub to use its SKILL.md instructions with Cargo Chat.</p>`,
       kit.skillList()
     ]
   ];

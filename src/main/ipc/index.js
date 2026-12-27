@@ -6,6 +6,7 @@ const parts = [
   require('./window'),
   require('./page'),
   require('./studio'),
+  require('./skills'),
   require('./develop'),
   require('./data'),
   require('./extensions')

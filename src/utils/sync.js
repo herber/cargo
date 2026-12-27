@@ -67,7 +67,12 @@ const kinds = {
   },
   skill: {
     key: s => hash(s.name),
-    pack: s => ({ name: s.name, prompt: s.prompt, about: text(s.about, 60) }),
+    pack: s => ({
+      name: s.name,
+      prompt: s.prompt,
+      about: text(s.about, 240),
+      source: web(s.source) && s.source.length < 2000 ? s.source : null
+    }),
     fits: s => typeof s.name == 'string' && /^[\w-]{1,60}$/.test(s.name) && typeof s.prompt == 'string'
   },
   visit: {
