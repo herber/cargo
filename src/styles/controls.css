@@ -1,0 +1,103 @@
+/* Buttons, fields and icons. */
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 4px;
+  border-radius: 9px;
+  color: var(--soft);
+  transition:
+    background 0.12s,
+    color 0.12s,
+    transform 0.12s;
+}
+.tool:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.tool:active {
+  transform: scale(0.94);
+}
+.tool:disabled {
+  opacity: 0.35;
+  background: none;
+}
+.btn:active:not(:disabled),
+.send:active {
+  transform: scale(0.97);
+}
+.btn {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--faint);
+  font-weight: 500;
+  transition:
+    background 0.12s,
+    transform 0.12s;
+}
+.btn:hover {
+  background: var(--hover);
+}
+.btn.primary {
+  background: var(--ink);
+  color: var(--card);
+}
+.btn.primary:hover {
+  opacity: 0.88;
+}
+.field {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--faint);
+  color: var(--ink);
+  user-select: text;
+}
+.field:focus {
+  box-shadow: 0 0 0 1px var(--rail);
+}
+
+/* One color set for groups, profiles and threads */
+.cargo {
+  --c: #be1931;
+}
+.violet {
+  --c: oklch(0.62 0.16 300);
+}
+.rose {
+  --c: oklch(0.65 0.17 5);
+}
+.peach {
+  --c: oklch(0.71 0.14 50);
+}
+.lemon {
+  --c: oklch(0.76 0.14 90);
+}
+.mint {
+  --c: oklch(0.67 0.12 160);
+}
+.sky {
+  --c: oklch(0.65 0.13 240);
+}
+.graphite {
+  --c: oklch(0.6 0.01 280);
+}
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--c);
+  flex: none;
+}

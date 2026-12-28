@@ -1,0 +1,70 @@
+/* Which keys to use, see view/hints.js */
+.tip {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(640px, 92vw);
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--raised);
+  box-shadow: var(--float);
+  transform: translateX(-50%);
+  animation: fade 0.16s;
+}
+.tip b {
+  font-weight: 600;
+}
+.tip p {
+  padding-top: 6px;
+  color: var(--soft);
+}
+.tip kbd,
+.key-sheet kbd {
+  color: var(--ink);
+}
+.key-sheet {
+  position: fixed;
+  z-index: 75;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  gap: 32px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background: var(--raised);
+  box-shadow: var(--float);
+  transform: translateX(-50%);
+  animation: fade 0.12s;
+  pointer-events: none;
+}
+.key-sheet h2 {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.key-sheet p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 28px;
+  white-space: nowrap;
+}
+#frame.fullscreen {
+  display: block;
+}
+#frame.fullscreen #tabs,
+#frame.fullscreen #titlebar,
+#frame.fullscreen #bookmarks,
+#frame.fullscreen #chat,
+#frame.fullscreen .edge {
+  display: none;
+}
+#frame.fullscreen #stage {
+  height: 100vh;
+  margin: 0;
+  border-radius: 0;
+}

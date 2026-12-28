@@ -1,0 +1,104 @@
+/* Peek, toasts and the tab switcher */
+.peek {
+  display: flex;
+  flex-direction: column;
+  width: min(1000px, 84vw);
+  height: 84vh;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--float);
+  overflow: hidden;
+  animation: rise 0.18s var(--ease);
+}
+.peek header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+}
+.peek .title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.peek webview {
+  flex: 1;
+  background: #fff;
+}
+#toasts {
+  position: fixed;
+  z-index: 80;
+  bottom: calc(22px + var(--lift-y, 0px));
+  left: calc(50% - var(--lift-x, 0px) / 2);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--card);
+  box-shadow: var(--float);
+  pointer-events: auto;
+  animation: rise 0.18s var(--ease);
+  transition: opacity 0.18s;
+}
+.toast.leaving {
+  opacity: 0;
+}
+.toast button {
+  flex: none;
+  white-space: nowrap;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#switcher {
+  position: fixed;
+  z-index: 70;
+  top: calc(50% - var(--lift-y, 0px) / 2);
+  left: calc(50% - var(--lift-x, 0px) / 2);
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 8px;
+  max-width: 92vw;
+  padding: 8px;
+  border-radius: 22px;
+  background: var(--raised);
+  box-shadow: var(--float);
+}
+#switcher div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 116px;
+  padding: 20px 8px 12px;
+  border-radius: 16px;
+}
+#switcher .on {
+  background: var(--faint);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+#switcher .favicon,
+#switcher .favicon * {
+  width: 28px;
+  height: 28px;
+}
+#switcher div > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}

@@ -1,138 +1,146 @@
 const html = require('xou');
-const vxv = require('vxv');
-const alert = require('./alert.js');
-const dotify = require('./utils/dotify');
+const alert = require('./alert');
+const icon = require('./icons');
+const store = require('./utils/store');
+const rank = require('../utils/rank');
+const { host } = require('../utils/address');
 
-const styles = vxv`
-height: calc(100vh - 40px);
-overflow: auto;
+const KEEP = 10000;
+const PAGE = 100;
 
-ul {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  max-width: 720px;
-  margin: auto;
-}
+const getGroupTitle = timestamp => {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
 
-li {
-  text-align: left;
-  display: block;
-  margin: 0px auto;
-  border: solid #efefef 1px;
-  padding: 10px;
-  margin: 10px;
-}
+  if (date.toDateString() === now.toDateString()) return 'Today';
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return date.toLocaleDateString(undefined, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+};
 
-.title {
-  font-size: 1.3em;
-}
+module.exports = (emitter, state) => {
+  // Newest first, in the format older versions used.
+  const all = () => store.get('history', []);
+  state.history = all;
 
-.time {
-  font-size: .8em;
-  color: #757575;
-}
-
-.url {
-  font-size: .9em;
-}
-
-a {
-  color: black;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-`;
-
-const overlayStyles = vxv`
-  width: 550px;
-  height: 38px;
-  position: fixed;
-  top: 0px;
-  margin: 0px auto;
-  z-index: 100;
-  background: white;
-  left: 0px;
-  right: 0px;
-  text-align: center;
-  line-height: 38px;
-  font-size: .8em;
-`;
-
-let toggle = false;
-let a = () => {};
-
-// const db = new dexie('history');
-//
-// db.version(1).stores({
-//   visit: 'url, title, timestamp'
-// });
-
-module.exports = emitter => {
-  const titleBarOverlay = html`<div id="history-overlay" class="${overlayStyles}">History</div>`;
-
-  const element = html`<div id="history" class="${styles}">
-    <ul class="history">
-    </ul>
-  </div>`;
-
-  emitter.on('history-toggle', () => {
-    if (toggle) {
-      a();
-
-      toggle = !toggle;
-
-      document.body.removeChild(titleBarOverlay);
-    } else {
-      a = alert({
-        // heading: 'Menu',
-        text: element,
-        position: 'bottom'
-      });
-
-      document.body.appendChild(titleBarOverlay);
-
-      const history = document.querySelector('.history');
-
-      for (let child of history.childNodes) {
-        history.removeChild(child);
-      }
-
-      // db.visit
-      //   .where('timestamp')
-      //   .above(25)
-      //   .reverse()
-      //   .each(data => {
-      //     const date = new Date();
-      //     date.setTime(data.timestamp);
-      //
-      //     const li = html`<li>
-      //     <span class="title">${dotify(data.title, 30)}</span>
-      //     <span class="time">${date.toLocaleString()}</span>
-      //     <br>
-      //     <span class="url"><a onclick=${() => {
-      //       emitter.emit('tabs-create', data.url);
-      //       a();
-      //       toggle = !toggle;
-      //     }}>${dotify(data.url, 30)}</a></span>
-      //   </li>`;
-      //
-      //     history.appendChild(li);
-      //   });
-
-      toggle = !toggle;
-    }
+  emitter.on('history-navigated', ({ view, moved }) => {
+    if (store.incognito) return;
+    const visits = all();
+    // Reloading a page is not another visit.
+    if (!moved && visits[0] && visits[0].url == view.url) return;
+    const entry = { url: view.url, title: view.title || 'No Title', timestamp: Date.now(), id: Date.now() };
+    view.visit = entry;
+    visits.unshift(entry);
+    if (visits.length > KEEP) visits.length = KEEP;
+    store.set('history', visits);
   });
 
-  emitter.on('history-navigated', data => {
-    const time = new Date().getTime();
+  // The title usually arrives a moment after the page.
+  emitter.on('history-titled', view => {
+    if (!view.visit || view.visit.url != view.url || view.visit.title == view.title) return;
+    view.visit.title = view.title;
+    store.set('history', all());
+  });
 
-    // db.visit.add({
-    //   url: data.url,
-    //   title: data.title,
-    //   timestamp: time
-    // });
+  emitter.on('import', ({ history, added }) => {
+    const known = new Set(all().map(h => h.url));
+    const fresh = history.filter(h => !known.has(h.url) && known.add(h.url));
+    added.history = fresh.length;
+    if (!fresh.length) return;
+    const start = Date.now();
+    store.set(
+      'history',
+      [...all(), ...fresh.map((h, i) => ({ ...h, id: `${start}-${i}` }))]
+        .sort((a, b) => b.timestamp - a.timestamp)
+        .slice(0, KEEP)
+    );
+  });
+  emitter.on('history-clear', () => {
+    store.set('history', []);
+    state.changed();
+  });
+
+  let close = null;
+  emitter.on('history-toggle', () => {
+    if (close) return close();
+    const list = html`<div class="scroll"></div>`;
+    const input = html`<input type="text" class="field" placeholder="Search history" aria-label="Search history">`;
+    const body = html`<div class="panel-body">${input}${list}</div>`;
+    let results = [];
+    let shown = 0;
+    let group = null;
+
+    // Rows are added as you scroll, so a long history opens instantly.
+    const more = () => {
+      const until = Math.min(results.length, shown + PAGE);
+      const part = document.createDocumentFragment();
+      for (; shown < until; shown++) {
+        const data = results[shown];
+        const title = getGroupTitle(data.timestamp);
+        if (!input.value && title != group) part.appendChild(html`<h2>${(group = title)}</h2>`);
+        const row = html`<div class="row"><button class="main" onclick=${ev => {
+          close();
+          ev.metaKey || ev.ctrlKey
+            ? emitter.emit('tabs-open', { url: data.url, background: true })
+            : emitter.emit('tabs-create', data.url);
+        }}>
+          <span class="title">${data.title || 'No Title'}</span><span class="url">${host(data.url)}</span>
+        </button><time>${new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+        <button class="tool" title="Delete" onclick=${() => {
+          store.set(
+            'history',
+            all().filter(v => v != data)
+          );
+          row.remove();
+        }}>${icon('close')}</button></div>`;
+        part.appendChild(row);
+      }
+      list.appendChild(part);
+    };
+    const draw = () => {
+      results = input.value.trim() ? rank.search(input.value, all(), 200) : all();
+      shown = 0;
+      group = null;
+      list.scrollTop = 0;
+      list.replaceChildren();
+      if (!results.length)
+        list.appendChild(
+          html`<p class="empty">${input.value ? 'Nothing found.' : 'Pages you visit appear here.'}</p>`
+        );
+      more();
+    };
+
+    list.addEventListener('scroll', () => {
+      if (shown < results.length && list.scrollTop + list.clientHeight > list.scrollHeight - 600) more();
+    });
+    input.addEventListener('input', draw);
+    if (all().length) {
+      body.appendChild(
+        html`<footer><button class="btn" onclick=${() => {
+          const old = all();
+          store.set('history', []);
+          draw();
+          emitter.emit('toast', {
+            text: 'History cleared',
+            action: 'Undo',
+            run: () => store.set('history', [...all(), ...old])
+          });
+        }}>Clear history</button></footer>`
+      );
+    }
+    close = alert.panel('History', body, {
+      emitter,
+      onClose: () => {
+        close = null;
+      }
+    });
+    draw();
+    input.focus();
   });
 };

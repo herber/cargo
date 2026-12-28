@@ -1,0 +1,95 @@
+/* Layers: menus, panels, peek */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  outline: none;
+}
+.layer.dim {
+  background: rgb(0 0 0 / 0.24);
+  display: grid;
+  place-items: center;
+  animation: fade 0.12s;
+}
+.menu {
+  position: absolute;
+  min-width: 230px;
+  max-width: 320px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--float);
+  animation: rise 0.1s var(--ease);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+.menu button span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu button:is(:hover, :focus):not(:disabled) {
+  background: var(--faint);
+  outline: none;
+}
+.menu button:disabled {
+  opacity: 0.4;
+}
+.menu kbd {
+  background: none;
+  padding: 0;
+}
+.menu .checked::after {
+  content: '✓';
+}
+.menu hr {
+  margin: 4px 12px;
+  border-color: var(--faint);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(680px, calc(100vh - 64px));
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: var(--float);
+  overflow: hidden;
+  animation: rise 0.16s var(--ease);
+}
+.panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 12px 8px 20px;
+}
+.panel h1 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.panel h2 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soft);
+  padding: 20px 8px 8px;
+}
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 12px;
+}
+.panel footer {
+  padding: 8px 8px 16px;
+}

@@ -1,0 +1,38 @@
+# Chromium gets security fixes every week. This opens a pull request with the
+# newest engine, but only if every test passes on it.
+name: Engine
+on:
+  schedule:
+    - cron: '43 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - id: versions
+        run: |
+          echo "now=$(node -p "require('electron/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "new=$(npm view electron version)" >> "$GITHUB_OUTPUT"
+      - if: steps.versions.outputs.now != steps.versions.outputs.new
+        run: npm run engine
+      - if: steps.versions.outputs.now != steps.versions.outputs.new
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: engine
+          title: Electron ${{ steps.versions.outputs.new }}
+          commit-message: Electron ${{ steps.versions.outputs.new }}
+          body: Moves the browser engine from ${{ steps.versions.outputs.now }} to ${{ steps.versions.outputs.new }}. All tests passed on macOS.
+          add-paths: |
+            package.json
+            package-lock.json

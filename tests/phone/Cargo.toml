@@ -1,0 +1,11 @@
+[package]
+name = "phone"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+webauthn-authenticator-rs = { version = "=0.6.3", features = ["cable","softtoken"] }
+tokio = { version="1", features=["full"] }
+async-trait="0.1"
+hex="0.4"
+[workspace]

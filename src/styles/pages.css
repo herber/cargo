@@ -1,0 +1,198 @@
+/* Cargo's own pages */
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--card);
+}
+.home-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(48px, 20vh) 24px 40px;
+  overflow: hidden auto;
+}
+.track {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  margin: 0 -24px;
+}
+.track svg {
+  overflow: visible;
+}
+.track::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rail) 30% 70%, transparent);
+}
+.t-boiler {
+  fill: var(--boiler);
+}
+.t-steel {
+  fill: var(--steel);
+}
+.t-cab {
+  fill: #be1931;
+}
+.t-roof {
+  fill: #8f0f22;
+}
+.t-copper {
+  fill: #c1694f;
+}
+.t-cream {
+  fill: #efe3cf;
+}
+.t-glass {
+  fill: var(--glass);
+}
+.t-stop {
+  fill: #ef3b36;
+}
+.t-rod {
+  fill: none;
+  stroke: #e58a1f;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.t-link,
+.t-post {
+  stroke: var(--steel);
+  stroke-width: 2;
+}
+.quip {
+  margin: 20px 0 24px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.home-command {
+  width: 100%;
+  max-width: 520px;
+  position: relative;
+  z-index: 2;
+}
+.home-more {
+  width: 100%;
+  max-width: 640px;
+  margin-top: 24px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 76px));
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.tiles button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px 8px;
+  border-radius: 16px;
+  min-width: 0;
+}
+.tiles button:hover {
+  background: var(--faint);
+}
+.tiles .favicon,
+.tiles .favicon * {
+  width: 24px;
+  height: 24px;
+}
+.tiles span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--soft);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.chips button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  color: var(--soft);
+}
+.chips button:hover {
+  color: var(--ink);
+  background: var(--faint);
+}
+.message-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: max(48px, 24vh) 24px 24px;
+}
+.message-page > div:last-child {
+  max-width: 460px;
+  margin-top: 24px;
+}
+.message-page h1,
+.about-page h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+.message-page p {
+  color: var(--soft);
+  font-size: 14px;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.about-page {
+  padding: 56px 28px;
+  user-select: text;
+}
+.about-page > div {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.about-page p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.about-page h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 32px 0 8px;
+}
+.about-page table {
+  width: 100%;
+}
+.about-page td {
+  padding: 8px 0;
+  border-top: 1px solid var(--faint);
+}
+.about-page td:first-child {
+  width: 42%;
+}
+.about-page kbd {
+  margin-right: 4px;
+}
+.home-command .command:not(.open) {
+  background: var(--faint);
+  box-shadow: none;
+}
+.pictured .home-command .command {
+  background: var(--raised);
+}

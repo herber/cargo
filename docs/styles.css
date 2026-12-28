@@ -117,3 +117,8 @@ nav a:hover {
     margin: 10rem auto 5rem auto;
   }
 }
+
+.logo {
+  height: 32px;
+  vertical-align: middle;
+}

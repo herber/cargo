@@ -1,8 +1,8 @@
 {
   "name": "cargo",
   "productName": "Cargo",
-  "version": "0.0.1",
-  "description": "A browser with a really thin ui",
+  "version": "0.1.0-beta.18",
+  "description": "A browser with a really thin ui - Beta Release",
   "license": "MIT",
   "repository": "herber/cargo",
   "main": "./src/index.js",
@@ -12,12 +12,30 @@
     "url": "http://tobihrbr.com"
   },
   "scripts": {
-    "test": "formatted",
-    "start": "electron .",
-    "build": "electron-builder .",
-    "build:win32": "npm run build -- --win",
-    "build:mac": "npm run build -- --mac",
-    "build:all": "npm run build -- --all"
+    "test": "npm run lint && node --test tests/unit.test.js tests/tidy.test.js tests/agents.test.js tests/studio.test.js tests/skill-file.test.js tests/tab-plan.test.js && npm run bundle && npm run test:app",
+    "test:app": "node -e \"require('electron')\" && node --test --test-force-exit --test-concurrency=${TEST_APPS:-4} tests/app/*.test.js",
+    "lint": "eslint . && prettier --check --log-level warn .",
+    "format": "prettier --write .",
+    "build:css": "tailwindcss -i ./src/styles/index.css -o ./src/build/style.css --minify",
+    "build:css:watch": "tailwindcss -i ./src/styles/index.css -o ./src/build/style.css --watch",
+    "bundle": "npm run build:css && npm run bundle:ai && npm run bundle:extensions && esbuild src/view.js --bundle --minify --outfile=src/build/view.js --format=iife --platform=browser --target=chrome156 --inject:src/polyfills.js",
+    "bundle:watch": "esbuild src/view.js --bundle --outfile=src/build/view.js --format=iife --platform=browser --target=chrome156 --inject:src/polyfills.js --watch=forever",
+    "start": "npm run bundle && electron .",
+    "dev": "npm run bundle:ai && npm run bundle:extensions && concurrently -k -n css,js,electron -c cyan,green,white \"npm run build:css:watch\" \"npm run bundle:watch\" \"sleep 2 && CARGO_DEV=1 electron .\"",
+    "build": "npm run bundle && npm run bridge && electron-builder",
+    "build:win32": "npm run bundle && electron-builder --win",
+    "build:mac": "npm run bundle && npm run bridge && electron-builder --mac",
+    "build:all": "npm run bundle && electron-builder --mac --win --linux",
+    "bundle:ai": "esbuild src/main/ai.js --bundle --minify --outfile=src/build/ai.js --format=cjs --platform=node --target=node24",
+    "bundle:extensions": "esbuild src/main/host.js --bundle --minify --outfile=src/build/extensions.js --format=cjs --platform=node --external:electron --external:electron-chrome-extensions/preload --target=node24 && cp node_modules/electron-chrome-extensions/dist/chrome-extension-api.preload.js src/build/ && cp node_modules/webextension-polyfill/dist/browser-polyfill.min.js src/build/webextension-polyfill.js",
+    "bridge": "cargo build --release --manifest-path bridge/Cargo.toml && node scripts/nearby.js",
+    "bench": "node bench/core.js",
+    "bench:app": "node bench/app.js",
+    "engine": "node scripts/engine.js",
+    "icons": "electron scripts/icons.js",
+    "cloud": "node scripts/cloud.js",
+    "test:passkey": "cargo build --manifest-path tests/phone/Cargo.toml && node --test --test-force-exit tests/passkey.test.js",
+    "test:cloud": "node --test --test-force-exit tests/cloud/*.test.js"
   },
   "keywords": [
     "electron-app",
@@ -25,58 +43,92 @@
     "browser",
     "cargo"
   ],
-  "dependencies": {
-    "@cargohq/keyval": "^1.1.0",
-    "electron-debug": "^1.0.0",
-    "electron-is-dev": "^0.3.0",
-    "electron-store": "^2.0.0",
-    "electron-titlebar": "^0.0.3",
-    "idb-keyval": "^3.0.3",
-    "mitt": "^1.1.3",
-    "mousetrap": "^1.6.1",
-    "normalize-url": "^2.0.1",
-    "nprogress": "^0.2.0",
-    "tldjs": "^2.2.0",
-    "vkey": "^1.0.1",
-    "vxv": "^3.1.6",
-    "xou": "^1.0.0"
-  },
   "devDependencies": {
-    "devtron": "^1.1.0",
-    "electron": "^1.3.3",
-    "electron-builder": "^20.38.5",
-    "formatted": "^1.0.0"
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-chrome-extensions": "^4.10.0",
+    "electron-debug": "^5.0.0",
+    "electron-reload": "^2.0.0-alpha.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "mitt": "^3.0.1",
+    "nprogress": "^0.2.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^3.4.19",
+    "uqr": "^0.1.3",
+    "webextension-polyfill": "^0.12.0",
+    "xou": "^2.0.2"
   },
   "build": {
     "appId": "com.cargo",
     "productName": "cargo",
     "asar": true,
+    "protocols": [
+      {
+        "name": "Web address",
+        "schemes": [
+          "http",
+          "https"
+        ]
+      }
+    ],
     "npmRebuild": false,
     "directories": {
       "output": "./dist"
     },
     "files": [
-      "**/*",
-      "src",
-      "!keys",
-      "!test",
-      "!*.pug",
-      "!src/node_modules/test",
-      "!release",
-      "!.DS_Store",
-      "!webpack.config.js",
-      "!cmake-js",
-      "!pkg",
-      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme,test,__tests__,tests,powered-test,example,examples,*.d.ts}",
-      "!**/*.{o,hprof,orig,pyc,pyo,rbc}",
-      "!**/node_modules/.bin",
-      "!**/{.DS_Store,.git,.gitignore}"
+      "src/**/*",
+      "package.json",
+      "license",
+      "!src/view.js",
+      "!src/view/**",
+      "!src/styles/**",
+      "!src/polyfills.js",
+      "!src/main/ai.js",
+      "!src/main/host.js",
+      "!**/.DS_Store"
     ],
     "win": {
       "icon": "./src/static/icon.ico"
     },
     "mac": {
-      "icon": "./src/static/icon.icns"
+      "icon": "./src/static/icon.icns",
+      "electronLanguages": [
+        "en-US"
+      ],
+      "entitlements": "./build/entitlements.mac.plist",
+      "entitlementsInherit": "./build/entitlements.mac.plist",
+      "extraResources": [
+        {
+          "from": "bridge/target/release/cargo-mcp",
+          "to": "cargo-mcp"
+        },
+        {
+          "from": "bridge/target/release/cargo-nearby",
+          "to": "cargo-nearby"
+        }
+      ],
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "Cargo listens for your phone when you sign in with its passkey."
+      }
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "resetAdHocDarwinSignature": true
     }
+  },
+  "overrides": {
+    "tar": "^8.2.0"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
   }
 }

@@ -1,0 +1,118 @@
+/* Where you write */
+.composer {
+  position: relative;
+  flex: none;
+  margin: 0 12px 12px;
+  padding: 8px 8px 8px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.composer:focus-within {
+  box-shadow: 0 0 0 1px var(--rail);
+}
+.composer > .attachments:not(:empty) {
+  margin-bottom: 8px;
+}
+.composer textarea {
+  display: block;
+  width: 100%;
+  padding: 2px 4px;
+  background: none;
+  resize: none;
+  scrollbar-width: none;
+  font-size: 14px;
+  line-height: 1.5;
+  user-select: text;
+}
+.composer-tools {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+}
+.composer-tools b {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+}
+.space {
+  flex: 1;
+}
+.send {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--card);
+  transition: opacity 0.12s;
+}
+.send:disabled {
+  opacity: 0.25;
+}
+.where > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 4px 4px 4px 8px;
+  border-radius: 10px;
+  background: var(--faint);
+  color: var(--ink);
+  font-size: 12px;
+}
+.where span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: var(--float);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes board {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (max-width: 820px) {
+  .chatting #chat {
+    width: min(var(--chat), 45vw);
+  }
+}

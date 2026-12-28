@@ -1,0 +1,18 @@
+[package]
+name = "cargo-mcp"
+version = "0.1.0"
+edition = "2024"
+description = "Connects Claude, Codex and other agents to the Cargo browser"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

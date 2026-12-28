@@ -1,0 +1,113 @@
+/* Frame: tabs, the page and chat */
+#frame {
+  display: grid;
+  height: 100vh;
+  grid-template: var(--bar) minmax(0, 1fr) / minmax(0, 1fr) auto;
+  --connection: var(--accent);
+  --page-surface: var(--card);
+}
+#frame.tinted {
+  --connection: var(--page);
+  --page-surface: var(--page);
+}
+#tabs {
+  grid-area: 1 / 1 / 2 / 3;
+}
+#stage {
+  grid-area: 2 / 1;
+}
+#chat {
+  grid-area: 2 / 2;
+}
+#frame.sidebar {
+  grid-template: minmax(0, 1fr) / var(--side) minmax(0, 1fr) auto;
+}
+#frame.sidebar #tabs {
+  grid-area: 1 / 1;
+}
+#frame.sidebar #stage {
+  grid-area: 1 / 2;
+}
+/* Beside the sidebar the page is a card. Everywhere else it fills the window. */
+#frame.sidebar:not(.tabs-away) #stage {
+  margin: 8px 8px 8px 0;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--connection) 22%, var(--line));
+  border-left: 2px solid var(--connection);
+}
+#frame.sidebar #chat {
+  grid-area: 1 / 3;
+}
+
+#stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--card);
+}
+#frame:not(.sidebar) #stage {
+  border-top: 2px solid var(--connection);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--connection) 18%, transparent);
+}
+#panes {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+#panes.split {
+  gap: 8px;
+  padding: 0 8px 8px;
+  background: var(--back);
+}
+.pane {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pane.shown {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  min-width: 0;
+  visibility: visible;
+  pointer-events: auto;
+}
+.split .pane {
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.split .pane.focused {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.pane > webview {
+  position: absolute;
+  inset: var(--top, 0) var(--right, 0) var(--bottom, 0) 0;
+  background: #fff;
+}
+.pane.paged :is(webview, .inspector, .device-bar, .device-grip) {
+  visibility: hidden;
+}
+.dragging webview {
+  pointer-events: none;
+}
+
+/* The edge of the sidebar */
+.side-grip {
+  display: none;
+  position: fixed;
+  z-index: 29;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--side) - 4px);
+  width: 8px;
+  cursor: col-resize;
+  -webkit-app-region: no-drag;
+}
+.sidebar:not(.tabs-away) .side-grip {
+  display: block;
+}

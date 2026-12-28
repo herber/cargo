@@ -1,0 +1,148 @@
+/* Developer tools around a page */
+.inspector {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+}
+.inspector.right {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--right);
+  border-left: 1px solid var(--line);
+}
+.inspector.bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bottom);
+  border-top: 1px solid var(--line);
+}
+.inspector header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 32px;
+  padding: 0 4px 0 12px;
+}
+.inspector header span {
+  flex: 1;
+  font-weight: 500;
+}
+.dev-room {
+  flex: 1;
+  min-height: 0;
+  margin: 0 4px 4px;
+  border-radius: 10px;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.dev-grip {
+  position: absolute;
+  z-index: 2;
+}
+.right > .dev-grip {
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  width: 8px;
+  cursor: col-resize;
+}
+.bottom > .dev-grip {
+  left: 0;
+  right: 0;
+  top: -4px;
+  height: 8px;
+  cursor: row-resize;
+}
+.develop-button.on,
+.device-bar .on {
+  color: var(--accent);
+}
+.pane.sized {
+  background: var(--back);
+}
+.pane.sized > webview {
+  inset: calc(var(--top) + 24px) auto auto calc((100% - var(--right, 0px) - var(--w)) / 2);
+  width: var(--w);
+  height: var(--h);
+  box-shadow: var(--float);
+}
+.device-bar {
+  position: absolute;
+  inset: 0 var(--right, 0) auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--faint);
+  overflow-x: auto;
+}
+.device-bar :is(select, input) {
+  flex: none;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--faint);
+  color: var(--ink);
+}
+.device-bar input {
+  width: 60px;
+  text-align: center;
+  appearance: textfield;
+}
+.device-bar input::-webkit-inner-spin-button {
+  display: none;
+}
+.device-bar .tool:last-child {
+  position: sticky;
+  right: 0;
+  background: var(--card);
+}
+.device-bar .zoom {
+  min-width: 36px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.device-grip {
+  position: absolute;
+  left: calc((100% - var(--right, 0px) + var(--w)) / 2);
+  top: calc(var(--top) + 24px + var(--h));
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  border: solid var(--rail);
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 4px;
+  cursor: nwse-resize;
+}
+.source-page {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  font: 12px/18px theme(fontFamily.mono);
+  user-select: text;
+  tab-size: 2;
+}
+.source-page .numbers {
+  flex: none;
+  color: var(--soft);
+  text-align: right;
+  user-select: none;
+}
+.source-page .t {
+  color: var(--l0);
+}
+.source-page .a {
+  color: var(--l1);
+}
+.source-page .s {
+  color: var(--l3);
+}
+.source-page .c {
+  color: var(--soft);
+}

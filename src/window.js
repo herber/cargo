@@ -1,87 +1,73 @@
+'use strict';
 const electron = require('electron');
 const path = require('path');
 const platform = require('./utils/platform.js');
+const lights = require('./main/lights');
 
-module.exports = onClosed => {
-  const display = electron.screen.getPrimaryDisplay();
+const page = path.join(__dirname, 'index.html');
+const windows = new Set();
+let main = null;
 
-  let width = Math.floor(display.workAreaSize.width * 0.7);
-  let height = Math.floor(display.workAreaSize.height * 0.8);
-
-  if (width > 1440) width = 1440;
-  if (height > 900) height = 900;
-
-  let image = electron.nativeImage.createFromPath(path.join(__dirname, './static/icon.png'));
+const create = ({ incognito = false } = {}) => {
+  const area = electron.screen.getPrimaryDisplay().workAreaSize;
+  const macos = platform() == 'macos';
 
   const win = new electron.BrowserWindow({
-    width,
-    height,
-    minWidth: 800,
-    minHeight: 500,
+    width: Math.min(1440, Math.floor(area.width * 0.8)),
+    height: Math.min(900, Math.floor(area.height * 0.85)),
+    minWidth: 640,
+    minHeight: 420,
     center: true,
-    vibrancy: 'light',
-    background: '#ffffff',
-    titleBarStyle: 'hiddenInset',
-    frame: platform() != 'macos' ? false : true,
+    backgroundColor: incognito || electron.nativeTheme.shouldUseDarkColors ? '#1d1c22' : '#eceaf1',
+    titleBarStyle: 'hidden',
+    trafficLightPosition: lights.start,
+    titleBarOverlay: macos ? false : { color: '#00000000', symbolColor: '#808088', height: 52 },
     show: false,
-    webPreferences: {
-      nodeIntegration: true
-    },
     title: 'Cargo',
-    icon: image
+    icon: macos ? undefined : path.join(__dirname, './static/icon.png'),
+    webPreferences: {
+      // ✅ SECURITY: the interface has no Node.js access, only the preload API
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: path.join(__dirname, 'preload.js'),
+      // ✅ REQUIRED: Enables <webview> for the browser UI
+      webviewTag: true
+    }
   });
 
-  win.once('ready-to-show', () => {
-    win.show();
+  // Only one window restores and saves tabs, others start empty.
+  const role = incognito ? 'incognito' : main ? 'extra' : 'main';
+  win.role = role;
+  if (role == 'main') main = win;
+  windows.add(win);
+  // macOS delivers three-finger trackpad swipes as a native BrowserWindow event.
+  if (process.platform == 'darwin')
+    win.on('swipe', (ev, direction) => win.webContents.send('profile-swipe', direction));
+
+  lights.watch(win);
+  win.once('ready-to-show', () => win.show());
+  win.on('closed', () => {
+    windows.delete(win);
+    if (main == win) main = null;
   });
 
-  win.loadURL(`file://${__dirname}/index.html`);
-  win.on('closed', onClosed);
+  // The interface itself must never navigate anywhere.
+  win.webContents.on('will-navigate', ev => ev.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
-  if (platform() == 'windows') {
-    win.setMenu(null);
-  } else {
-    const menu = electron.Menu.buildFromTemplate([
-      {
-        label: 'Cargo',
-        submenu: [{ role: 'quit' }]
-      },
-      {
-        label: 'Edit',
-        submenu: [
-          { role: 'undo' },
-          { role: 'redo' },
-          { type: 'separator' },
-          { role: 'cut' },
-          { role: 'copy' },
-          { role: 'paste' },
-          { role: 'pasteandmatchstyle' },
-          { role: 'delete' },
-          { role: 'selectall' }
-        ]
-      },
-      {
-        label: 'View',
-        submenu: [
-          { role: 'reload' },
-          { role: 'forcereload' },
-          { role: 'toggledevtools' },
-          { type: 'separator' },
-          { role: 'resetzoom' },
-          { role: 'zoomin' },
-          { role: 'zoomout' },
-          { type: 'separator' },
-          { role: 'togglefullscreen' }
-        ]
-      },
-      {
-        role: 'window',
-        submenu: [{ role: 'minimize' }, { role: 'close' }]
-      }
-    ]);
-
-    win.setMenu(menu);
-  }
+  win.loadFile(page, {
+    query: {
+      window: role,
+      platform: platform(),
+      ...(require('./main/account').ready ? { account: '1' } : {})
+    }
+  });
+  if (!macos) win.setMenuBarVisibility(false);
 
   return win;
 };
+
+module.exports = create;
+module.exports.all = () => [...windows];
+module.exports.owns = contents => [...windows].some(win => !win.isDestroyed() && win.webContents == contents);

@@ -1,0 +1,209 @@
+/* Settings, a page with sections */
+.settings-page {
+  display: flex;
+  overflow: hidden;
+}
+.settings-page nav {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 184px;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+.settings-page nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--soft);
+  text-align: left;
+}
+.settings-page nav button:hover,
+.settings-page nav [aria-current] {
+  background: var(--faint);
+  color: var(--ink);
+}
+.settings-page nav [aria-current] {
+  font-weight: 500;
+}
+.settings-body {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 24px 32px 80px;
+}
+.settings-body > div {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.settings-body h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+.settings-body h2 {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 32px 0 4px;
+  color: var(--soft);
+}
+.settings-body .hint {
+  padding: 8px 0;
+}
+.settings-body .stack,
+.settings-body .stack > .setting {
+  padding-left: 0;
+  padding-right: 0;
+}
+.card {
+  border-radius: 18px;
+  background: var(--faint);
+  overflow: hidden;
+}
+.card .setting {
+  min-height: 48px;
+  padding: 8px 16px;
+}
+.card .setting + .setting,
+.card > * + *:not(:empty) {
+  border-top: 1px solid var(--faint);
+}
+.card :is(select, .field, .btn) {
+  background-color: var(--raised);
+  box-shadow: var(--shadow);
+}
+.card .btn.primary {
+  background: var(--ink);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.keys {
+  display: flex;
+  gap: 4px;
+}
+
+/* Choosing a look */
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 16px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.look[aria-checked='true'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.mini {
+  position: relative;
+  display: block;
+  width: 128px;
+  height: 80px;
+  border-radius: 14px;
+  background: var(--w);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+  --w: var(--back);
+  --p: var(--card);
+  --m: var(--rail);
+}
+.look[aria-checked='true'] .mini {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.mini.bright {
+  --w: #ececec;
+  --p: #fff;
+  --m: #b9b9bd;
+}
+.mini.night {
+  --w: #0e0e0f;
+  --p: #242427;
+  --m: #5c5c62;
+}
+.mini.both {
+  --w: linear-gradient(90deg, #ececec 50%, #0e0e0f 50%);
+  --p: linear-gradient(90deg, #fff 50%, #242427 50%);
+  --m: #8a8d93;
+}
+.mini i {
+  position: absolute;
+  left: 8px;
+  top: 5px;
+  width: 32px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--m);
+}
+.mini b {
+  position: absolute;
+  inset: 16px 6px 6px;
+  border-radius: 6px;
+  background: var(--p);
+}
+.mini.side b {
+  inset: 6px 6px 6px 40px;
+}
+.mini.side i {
+  top: 10px;
+  width: 24px;
+  box-shadow:
+    0 12px 0 var(--m),
+    0 24px 0 var(--m);
+}
+.settings-body .card:not(.padded) {
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.settings-body .card:not(.padded) :is(.setting, .other-tab, summary) {
+  padding-left: 0;
+  padding-right: 0;
+}
+.settings-body .card:not(.padded) > * + *:not(:empty) {
+  border-color: var(--line);
+}
+.settings-body .card:not(.padded) :is(select, .field, .btn:not(.primary, .danger)) {
+  background-color: var(--faint);
+}
+/* Sections have small lit tiles, the open one in the red of the cab */
+.settings-page nav .icon {
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 6px;
+  color: #fff;
+  background: linear-gradient(#8e8e94, #636369);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.22);
+}
+.settings-page nav [aria-current] .icon {
+  background: linear-gradient(#dc3b51, #a81229);
+}
+
+.setting.wide {
+  display: block;
+}
+.setting.wide .field.field {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin-top: 8px;
+  resize: vertical;
+}

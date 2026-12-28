@@ -1,3 +1,14 @@
 node_modules
 /dist
+/src/build
 yarn.lock
+.DS_Store
+*.DS_Store
+src/.DS_Store
+
+bridge/target
+
+.court
+tests/phone/target
+supabase/.temp
+supabase/.branches

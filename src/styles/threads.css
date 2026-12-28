@@ -1,0 +1,215 @@
+/* Threads, drawn as a route map. Every message is a station on its line: an
+   open one for you, a solid one for Claude. A side thread is a branch line that
+   curves out of the station it answers, in a color of its own. */
+.node {
+  position: relative;
+}
+.message {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 32px;
+}
+.message.busy {
+  padding-bottom: 12px;
+}
+.linked > .message::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 12px;
+  bottom: 0;
+  width: 2px;
+  background: var(--t, var(--rail));
+}
+.more > .message::before {
+  bottom: -8px;
+}
+.station {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  margin: 6px 2px 0;
+  border-radius: 50%;
+  corner-shape: round;
+  border: 2px solid var(--t, var(--rail));
+  background: var(--card);
+}
+.assistant > .station {
+  background: var(--t, var(--rail));
+}
+.busy > .station {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.content {
+  position: relative;
+  min-width: 0;
+  user-select: text;
+  font-size: 14px;
+  line-height: 24px;
+}
+.threads {
+  padding-left: 28px;
+}
+.thread {
+  position: relative;
+  padding-bottom: 12px;
+  --t: var(--c);
+}
+.thread::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: -12px;
+  width: 20px;
+  height: 26px;
+  border: solid var(--t);
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 12px;
+}
+.thread:not(:last-child)::after,
+.more > .threads > .thread::after {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: -12px;
+  bottom: -8px;
+  width: 2px;
+  background: var(--under);
+}
+.message:has(+ .threads) {
+  padding-bottom: 36px;
+}
+.messages {
+  --under: var(--rail);
+}
+.d0 > .node {
+  --under: var(--l0);
+}
+.d1 > .node {
+  --under: var(--l1);
+}
+.d2 > .node {
+  --under: var(--l2);
+}
+.d3 > .node {
+  --under: var(--l3);
+}
+.d4 > .node {
+  --under: var(--l4);
+}
+.d0 {
+  --c: var(--l0);
+}
+.d1 {
+  --c: var(--l1);
+}
+.d2 {
+  --c: var(--l2);
+}
+.d3 {
+  --c: var(--l3);
+}
+.d4 {
+  --c: var(--l4);
+}
+.deep > .node > .threads {
+  padding-left: 16px;
+}
+.deep .deep::before {
+  left: -9px;
+  width: 8px;
+  border-bottom-left-radius: 8px;
+}
+.deep .deep::after {
+  left: -9px !important;
+}
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 28px;
+  margin-bottom: 8px;
+  padding: 0 8px 0 4px;
+  border-radius: 10px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.fold:hover {
+  background: var(--faint);
+  color: var(--ink);
+}
+.fold .icon {
+  transition: transform 0.15s var(--ease);
+}
+.collapsed > .fold .icon {
+  transform: rotate(-90deg);
+}
+.fold b {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fold span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fold i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.collapsed > .fold {
+  margin-bottom: 0;
+}
+.thread.here > .fold {
+  background: var(--faint);
+}
+.continue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px 0 4px;
+  border-radius: 10px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.continue:hover {
+  background: var(--faint);
+  color: var(--ink);
+}
+.message-actions {
+  display: flex;
+  gap: 2px;
+  position: absolute;
+  left: -8px;
+  top: calc(100% + 4px);
+  height: 24px;
+  opacity: 0;
+  transition: opacity 0.12s;
+  user-select: none;
+}
+.message:hover .message-actions,
+.message-actions:focus-within {
+  opacity: 1;
+}
+.message-actions button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.message-actions button:hover {
+  background: var(--faint);
+  color: var(--ink);
+}
+.message-actions .icon {
+  width: 13px;
+  height: 12px;
+}

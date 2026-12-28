@@ -1,0 +1,33 @@
+# Only for trying Cargo's accounts on this computer. The ports differ from
+# Supabase's own, so other projects can run beside it.
+project_id = "cargo"
+
+[api]
+port = 56321
+schemas = ["public"]
+
+[db]
+port = 56322
+shadow_port = 56320
+major_version = 17
+
+[studio]
+enabled = false
+[local_smtp]
+enabled = false
+[realtime]
+enabled = false
+[storage]
+enabled = false
+[analytics]
+enabled = false
+[auth]
+enabled = false
+
+[edge_runtime]
+enabled = true
+inspector_port = 56083
+
+# Cargo has its own sessions, so the function checks them itself.
+[functions.cargo]
+verify_jwt = false

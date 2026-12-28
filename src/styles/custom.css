@@ -1,0 +1,85 @@
+/* Your own Cargo */
+.compact {
+  --bar: 36px;
+}
+.compact .tab,
+.compact.sidebar .tab {
+  height: 28px;
+}
+.compact:not(.sidebar) .tab:not(.pinned *) {
+  width: 180px;
+}
+.compact :is(.address, .urlbar) {
+  height: 28px;
+}
+.compact #titlebar .tool {
+  height: 28px;
+  min-width: 28px;
+}
+.no-train .home-page :is(.track, .quip),
+.no-tiles .tiles,
+.no-skills .home-more .chips {
+  display: none;
+}
+.pictured .home-page {
+  background:
+    linear-gradient(rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.38)),
+    var(--picture) center / cover;
+}
+.pictured .quip,
+.pictured .home-more :is(button, span) {
+  color: #fff;
+}
+.pictured .track::after {
+  background: #fff8;
+}
+.hue {
+  width: 160px;
+  margin-left: 12px;
+  appearance: none;
+  height: 16px;
+  border-radius: 10px;
+  background: linear-gradient(90deg in oklch longer hue, oklch(0.65 0.16 0), oklch(0.65 0.16 359));
+}
+.hue::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3);
+}
+.hue.on {
+  box-shadow:
+    0 0 0 2px var(--back),
+    0 0 0 4px var(--accent);
+}
+.custom {
+  --c: oklch(0.6 0.16 var(--hue));
+}
+.record {
+  display: flex;
+  gap: 4px;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 4px;
+  border-radius: 10px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.record:hover,
+.recording {
+  background: var(--hover);
+  color: var(--ink);
+}
+.recording {
+  padding: 0 12px;
+}
+.field.code {
+  font: 12px/18px theme(fontFamily.mono);
+  resize: vertical;
+}
+.after {
+  padding-top: 16px;
+}

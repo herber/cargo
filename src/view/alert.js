@@ -1,68 +1,91 @@
-const xou = require('xou');
-const vxv = require('vxv');
+const html = require('xou');
+const icon = require('./icons');
 
-const alertStyles = vxv`
-  font-family: sans-serif;
-  left: 0px;
-  right: 0px;
-  position: fixed;
-  padding: 8px 15px;
-  background: white;
-  text-align: center;
-  opacity: 0;
-  transition: all .3s;
-  margin: 0px;
-  padding: 0px;
+// Layers above the page. Only one is open at a time, Escape or a click next to
+// it closes it, and focus returns to the page.
+let open = null;
+let watcher = () => {};
 
-  & h1 {
-    margin: 10px 0px 5px 0px;
-  }
+const layer = (element, { onClose = () => {}, dim = false, emitter } = {}) => {
+  if (open) open();
+  const root = html`<div class="layer ${dim ? 'dim' : ''}" tabindex="-1"></div>`;
+  root.appendChild(element);
+  document.body.appendChild(root);
+  // Take the keyboard from the website, or Escape would never get here.
+  root.focus();
 
-  & p {
-    margin: 0px 0px 0px 0px;
-  }
-
-  &.top {
-    border-bottom: solid #E0E0E0 1px;
-    top: 0px;
-  }
-
-  &.bottom {
-    border-top: solid #E0E0E0 1px;
-    bottom: 0px;
-  }
-`;
-
-module.exports = opts => {
-  opts.classes = opts.classes || [];
-  opts.position = opts.position || 'top';
-
-  opts.classes = typeof opts.classes == 'string' ? [opts.classes] : opts.classes;
-
-  if (opts.position !== 'top' && opts.position !== 'bottom') {
-    throw new Error('position must be `top` or `bottom`');
-  }
-
-  const heading = opts.noH1 == false ? xou`<h1>${opts.heading}</h1>` : '';
-
-  const element = xou`<div class="alert ${alertStyles} ${opts.position} ${opts.classes.join(' ')}">
-    ${heading}
-    <p>${opts.text}</p>
-  </div>`;
-
-  document.body.appendChild(element);
-
-  setTimeout(() => {
-    element.style.opacity = 1;
-  }, 5);
-
-  const fn = () => {
-    element.style.opacity = 0;
-
-    setTimeout(() => {
-      element.remove();
-    }, 300);
+  const close = ({ focus = true } = {}) => {
+    if (open != close) return;
+    open = null;
+    root.remove();
+    setTimeout(() => watcher(Boolean(open)));
+    onClose();
+    // Focusing a website takes effect late, and would take the keyboard from a
+    // layer that opens right after this one.
+    if (focus && emitter)
+      setTimeout(() => {
+        if (!open) emitter.emit('webview-set-focus');
+      });
   };
 
-  return fn;
+  root.addEventListener('mousedown', ev => {
+    if (ev.target == root) close();
+  });
+  root.addEventListener('keydown', ev => {
+    if (ev.key == 'Escape' && !ev.defaultPrevented) {
+      ev.preventDefault();
+      close();
+    }
+  });
+  open = close;
+  watcher(true);
+  return close;
+};
+
+const toasts = html`<div id="toasts" role="status"></div>`;
+
+const toast = ({ text, action, run, time = 3500 }) => {
+  if (!toasts.isConnected) document.body.appendChild(toasts);
+  const element = html`<div class="toast"><span>${text}</span></div>`;
+  const close = () => {
+    element.classList.add('leaving');
+    setTimeout(() => element.remove(), 180);
+  };
+  if (action)
+    element.appendChild(
+      html`<button onclick=${() => {
+        run();
+        close();
+      }}>${action}</button>`
+    );
+  toasts.appendChild(element);
+  while (toasts.children.length > 3) toasts.firstChild.remove();
+  // It waits while you point at it, so there is time to read or press Undo.
+  let timer = setTimeout(close, action ? 7000 : time);
+  element.addEventListener('mouseenter', () => clearTimeout(timer));
+  element.addEventListener('mouseleave', () => {
+    timer = setTimeout(close, 1500);
+  });
+};
+
+// A panel with a title, used by history, downloads and settings.
+const panel = (title, body, options = {}) => {
+  let close;
+  const element = html`<div class="panel ${options.className || ''}" role="dialog" aria-label="${title}">
+    <header><h1>${title}</h1><button class="tool" title="Close" onclick=${() => close()}>${icon('close')}</button></header>
+  </div>`;
+  element.appendChild(body);
+  close = layer(element, { dim: true, ...options });
+  return close;
+};
+
+module.exports = {
+  watch: fn => {
+    watcher = fn;
+  },
+  layer,
+  toast,
+  panel,
+  close: () => open && open(),
+  isOpen: () => Boolean(open)
 };

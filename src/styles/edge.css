@@ -1,0 +1,127 @@
+/* The tabs are away until you point at the top edge, see view/edge.js. In focus
+   mode the toolbar is too. A sidebar waits for its key. */
+#frame.tabs-away {
+  grid-template: 0 minmax(0, 1fr) / minmax(0, 1fr) auto;
+}
+#frame.tabs-away #stage {
+  grid-area: 2 / 1;
+}
+#frame.tabs-away #chat {
+  grid-area: 2 / 2;
+}
+.tabs-away #tabs {
+  position: fixed;
+  z-index: 31;
+  inset: 0 0 auto;
+  height: var(--bar);
+  background: var(--back);
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition:
+    transform 0.18s var(--ease),
+    visibility 0s 0.18s;
+}
+.tabs-away.sidebar #tabs {
+  inset: 0 auto 0 0;
+  width: var(--side);
+  height: auto;
+  transform: translateX(-100%);
+}
+.tabs-away.near-top:not(.sidebar) #tabs {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.18s var(--ease);
+}
+.tabs-away #titlebar {
+  position: relative;
+  z-index: 30;
+  background: var(--page-surface);
+  -webkit-app-region: drag;
+}
+.tabs-away #titlebar :is(button, .address, #extensions) {
+  -webkit-app-region: no-drag;
+}
+.macos .tabs-away #titlebar > .controls:first-child {
+  padding-left: 76px;
+}
+/* In full screen the system shows the window's buttons in a bar of its own */
+.macos .full-screen:not(.sidebar) #tabs {
+  padding-left: 8px;
+}
+.macos .full-screen #titlebar > .controls:first-child,
+.macos .focus-mode:not(.sidebar) #titlebar > .controls:first-child {
+  padding-left: 0;
+}
+.tabs-away.near-top:not(.sidebar) #titlebar {
+  transform: translateY(var(--bar));
+}
+.tabs-away:not(.focus-mode) #titlebar {
+  transition:
+    background 0.2s,
+    transform 0.18s var(--ease);
+}
+#frame.focus-mode #bookmarks {
+  display: none;
+}
+.focus-mode #titlebar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--bar);
+  visibility: hidden;
+  transform: translateY(calc(-2 * var(--bar)));
+  transition:
+    transform 0.18s var(--ease),
+    visibility 0s 0.18s;
+}
+.focus-mode.near-top #titlebar {
+  visibility: visible;
+  transform: none !important;
+  transition: transform 0.18s var(--ease);
+}
+.focus-mode:not(.sidebar) #titlebar {
+  top: var(--bar);
+}
+.edge {
+  display: none;
+  position: fixed;
+  z-index: 32;
+  -webkit-app-region: no-drag;
+}
+.tabs-away:not(.sidebar) .edge,
+.focus-mode .edge {
+  display: block;
+  inset: 0 0 auto;
+  height: 8px;
+}
+
+/* There is nothing to reload on a new tab */
+.at-home #titlebar .reload {
+  visibility: hidden;
+}
+
+/* What has to stay visible when the toolbar is not */
+.signs {
+  position: fixed;
+  z-index: 28;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+.signs > span {
+  display: none;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow: var(--float);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.focus-mode .signs.insecure .unsafe {
+  display: block;
+  color: oklch(0.58 0.12 65);
+}
+.incognito .focus-mode .signs .private {
+  display: block;
+}

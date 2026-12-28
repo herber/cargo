@@ -1,0 +1,133 @@
+/* Tokens and defaults. */
+@layer base {
+  :root {
+    /* Neutral greys. The accent is the red of the engine's cab, and a profile
+       can only shift the window behind the page by a trace of its own color. */
+    --bar: 44px; /* tabs and toolbar, see also main/lights.js */
+    --hue: 22;
+    --chroma: 0;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --back: oklch(0.955 var(--chroma) var(--hue));
+    --card: #fff;
+    --raised: #fff;
+    --ink: #1a1a1b;
+    --soft: #6a6a6e;
+    --faint: rgb(0 0 0 / 0.05);
+    --hover: rgb(0 0 0 / 0.07);
+    --line: rgb(0 0 0 / 0.1);
+    --edge: #d6d6da;
+    --rail: #b9b9bd;
+    --accent: oklch(0.51 0.18 var(--hue));
+    --boiler: #2f3033;
+    --steel: #6b6e73;
+    --glass: #bfe0f5;
+    --l0: #be1931;
+    --l1: #1f6fb2;
+    --l2: #b8720f;
+    --l3: #2b8056;
+    --l4: #6b6e73;
+    --shadow: 0 0 0 0 transparent;
+    --float: 0 0 0 1px var(--edge);
+    color-scheme: light;
+  }
+
+  .dark {
+    --back: oklch(0.165 var(--chroma) var(--hue));
+    --card: #19191b;
+    --raised: #242427;
+    --ink: #ededed;
+    --soft: #a1a1a6;
+    --faint: rgb(255 255 255 / 0.06);
+    --hover: rgb(255 255 255 / 0.09);
+    --line: rgb(255 255 255 / 0.1);
+    --edge: #3b3b40;
+    --rail: #5c5c62;
+    --accent: oklch(0.66 0.18 var(--hue));
+    --boiler: #55575c;
+    --steel: #8a8d93;
+    --glass: #8fc3e6;
+    --l0: #e5525f;
+    --l1: #5a9fd8;
+    --l2: #d99a3e;
+    --l3: #55ab80;
+    --l4: #8a8d93;
+    --shadow: 0 0 0 0 transparent;
+    --float: 0 0 0 1px var(--edge);
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    @apply m-0 h-full overflow-hidden font-sans;
+  }
+  body {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--back);
+    user-select: none;
+    cursor: default;
+  }
+  /* Corners bend like Apple's: the curve starts early and has no seam. Frames
+     around websites stay plain circles, which cost nothing to cut out. */
+  *,
+  ::before,
+  ::after {
+    corner-shape: superellipse(1.6);
+  }
+  /* A hand says you can click it, a bar says you can type. */
+  button,
+  summary,
+  select,
+  a,
+  [role='tab'],
+  [onclick],
+  label:has(input),
+  input:is([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']) {
+    cursor: pointer;
+  }
+  input,
+  textarea {
+    cursor: text;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: default;
+  }
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+  ::selection {
+    @apply bg-yellow-300 text-black;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  kbd {
+    @apply font-sans;
+    font-size: 12px;
+    color: var(--soft);
+    background: var(--faint);
+    border-radius: 6px;
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+}

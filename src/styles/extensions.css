@@ -1,0 +1,76 @@
+/* Extensions */
+#extensions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.extension {
+  position: relative;
+}
+.extension img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.extension i {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 12px;
+  padding: 0 3px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--card);
+  font: 600 9px/12px system-ui;
+  text-align: center;
+}
+#extensions .add {
+  height: 32px;
+  padding: 0 12px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.choices {
+  display: flex;
+  gap: 8px;
+}
+.setting > .field:first-child {
+  flex: 1;
+  width: auto;
+}
+
+/* Claude using the browser */
+.claude-here {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.claude-here[hidden] {
+  display: none;
+}
+.claude-here::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--accent);
+}
+.claude-here b {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.claude-driving .pane.focused {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.to-copy {
+  display: block;
+  margin-top: 4px;
+  font: 11px/16px theme(fontFamily.mono);
+  color: var(--soft);
+  overflow-wrap: anywhere;
+  user-select: text;
+}

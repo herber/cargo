@@ -1,0 +1,94 @@
+/* Account */
+.account {
+  display: flex;
+  flex-direction: column;
+}
+.account .hint:empty {
+  display: none;
+}
+.account .hint {
+  padding: 8px 0;
+}
+.bad {
+  color: var(--accent);
+}
+.padded {
+  padding: 16px;
+}
+.padded[hidden] {
+  display: none;
+}
+.card.padded > p {
+  padding-bottom: 12px;
+}
+.account-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 360px;
+}
+.account-form .choices {
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+#onboarding .account-form :is(.field, .btn:not(.primary)) {
+  background: var(--faint);
+  box-shadow: none;
+}
+#onboarding .account-form .field:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.who > div {
+  min-width: 0;
+}
+.who small {
+  padding: 4px 0 0 12px;
+  user-select: text;
+}
+.face.swatch {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.btn.danger {
+  background: var(--accent);
+  color: #fff;
+}
+.card .btn.danger {
+  background-color: var(--accent);
+}
+details.setting {
+  display: block;
+  padding: 0;
+}
+details.setting summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 8px 16px;
+  list-style: none;
+}
+.other-tab {
+  display: block;
+  width: 100%;
+  padding: 6px 16px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.other-tab:hover {
+  background: var(--faint);
+}

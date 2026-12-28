@@ -1,0 +1,54 @@
+/* A passkey from your phone */
+.passkey {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 360px;
+  padding: 32px 24px 24px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--float);
+  text-align: center;
+}
+.passkey .tool {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.passkey h1 {
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.passkey p {
+  margin: 16px 0 20px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.passkey footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.passkey .here {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+.qr {
+  width: 232px;
+  height: 232px;
+  margin: 20px auto 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

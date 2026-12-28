@@ -1,0 +1,413 @@
+/* Tabs */
+#tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  -webkit-app-region: drag;
+  min-width: 0;
+}
+#tabs > *,
+#tabs .tab,
+#tabs button {
+  -webkit-app-region: no-drag;
+}
+#tabs .drag {
+  flex: 1 1 24px;
+  min-width: 24px;
+  align-self: stretch;
+  -webkit-app-region: drag;
+}
+#tabs.link-drop {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+.sidebar #tabs.link-drop::after {
+  content: 'Drop link to open';
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+#tabs .pinned,
+#tabs .tabs-bar {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+#tabs .tabs-bar {
+  flex: 0 1 auto;
+  overflow-x: auto;
+  padding: 4px 1px;
+}
+#tabs .tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+#tabs .pinned:not(:empty) + .tabs-bar:not(:empty) {
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+#tabs .new-tab span,
+#profile span {
+  display: none;
+}
+.incognito #profile span {
+  display: inline;
+  padding: 0 4px 0 8px;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  width: 200px;
+  min-width: 44px;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  border-radius: 10px;
+  color: var(--soft);
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.tab:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.tab:active {
+  cursor: grabbing;
+}
+.tab.active {
+  background: color-mix(in oklab, var(--accent) 12%, var(--raised));
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border-bottom: 2px solid var(--connection);
+  min-width: 96px;
+  font-weight: 500;
+}
+.tinted .tab.active {
+  background: var(--page);
+  color: #1b1b1f;
+}
+.tinted-dark .tab.active {
+  color: #fff;
+}
+.tinted .tab.active .favicon {
+  align-items: center;
+  justify-content: center;
+  color: #1b1b1f;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+.tinted .tab.active .favicon img {
+  object-fit: contain;
+  background: #fff;
+}
+.tinted .tab.active button {
+  color: inherit;
+}
+.tab .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
+}
+.tab.asleep .icons {
+  opacity: 0.55;
+}
+.tab.in-split::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.favicon,
+.favicon img,
+.favicon .icon,
+.tab .icons {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  border-radius: 6px;
+}
+.tab .close,
+.tab .sound {
+  display: flex;
+  flex: none;
+  padding: 4px;
+  border-radius: 10px;
+}
+.tab .close {
+  opacity: 0;
+}
+.tab:hover .close {
+  opacity: 0.8;
+}
+.tab .close:hover,
+.tab .sound:hover {
+  opacity: 1;
+  background: var(--hover);
+}
+.pinned .tab {
+  flex: none;
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.pinned {
+  min-width: 0;
+  max-width: min(40vw, 520px);
+  overflow: hidden;
+}
+.pinned .tab {
+  min-width: 32px;
+  width: clamp(32px, 3vw, 40px);
+}
+.pinned .title,
+.pinned .close,
+.pinned .sound {
+  display: none;
+}
+.pinned:not(:empty) {
+  padding-right: 4px;
+}
+.drop-before::before,
+.drop-after::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.drop-before::before {
+  left: -4px;
+}
+.drop-after::before {
+  right: -4px;
+}
+.tab.group-drop {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: color-mix(in oklab, var(--accent) 16%, var(--raised));
+}
+.tab-group {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: var(--faint);
+}
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 24px;
+  max-width: 140px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.group i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.group span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group b {
+  font-weight: 500;
+  opacity: 0.7;
+}
+.rename {
+  position: fixed;
+  z-index: 90;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow: 0 0 0 2px var(--accent);
+  user-select: text;
+}
+.spinner {
+  width: 14px;
+  height: 16px;
+  margin: 1px;
+  border-radius: 50%;
+  corner-shape: round;
+  border: 2px solid var(--line);
+  border-top-color: currentColor;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Room for the window's own buttons */
+.macos #tabs {
+  padding-left: 84px;
+}
+:not(.macos) > body #frame:not(.sidebar) #tabs {
+  padding-right: 144px;
+}
+.sidebar #tabs {
+  flex-direction: column;
+  align-items: stretch;
+  padding: calc(var(--bar) + 4px) 8px 12px !important;
+  gap: 2px;
+}
+.sidebar #tabs {
+  padding-right: 0 !important;
+}
+.sidebar #tabs .tabs-bar {
+  padding-right: 0 !important;
+}
+.sidebar .tabs-bar {
+  flex-direction: column;
+  overflow: hidden auto !important;
+  flex: 0 1 auto !important;
+}
+.sidebar .tab {
+  flex: none;
+  width: auto;
+  height: 36px;
+}
+.sidebar .tab:hover .close {
+  opacity: 1;
+  background: var(--hover);
+}
+.sidebar .pinned {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+}
+.sidebar .pinned {
+  max-width: none;
+  overflow: auto;
+  max-height: min(30vh, 240px);
+}
+.sidebar .pinned::before,
+.sidebar .tabs-bar::before {
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 20px;
+  padding: 0 8px;
+  text-transform: uppercase;
+}
+.sidebar .pinned::before {
+  content: 'Pinned';
+  grid-column: 1 / -1;
+}
+.sidebar .pinned:empty::before {
+  content: none;
+}
+.sidebar .tabs-bar::before {
+  content: 'Tabs';
+  flex: none;
+}
+.sidebar .pinned:not(:empty) {
+  padding: 0 0 10px;
+}
+.sidebar #tabs .pinned:not(:empty) + .tabs-bar:not(:empty) {
+  margin: 6px 0 0;
+  padding: 10px 1px 4px;
+  border-top: 2px solid var(--line);
+  border-left: 0;
+}
+.sidebar .pinned .tab {
+  width: auto;
+  height: 44px;
+  background: var(--faint);
+}
+.sidebar .pinned .tab .close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 2px;
+  background: var(--raised);
+  opacity: 0;
+  pointer-events: none;
+}
+.sidebar .pinned .tab:hover .close {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+.sidebar .pinned .tab:active {
+  cursor: grabbing;
+}
+.sidebar .tab.active {
+  border-right: 2px solid var(--connection);
+  border-bottom: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tab.active {
+  background: color-mix(in oklab, var(--accent) 12%, var(--raised));
+}
+.sidebar .tab-group {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 4px;
+}
+.sidebar .group {
+  max-width: none;
+}
+.sidebar #tabs .new-tab {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 12px;
+}
+.sidebar #tabs .new-tab {
+  height: 40px;
+  margin: 0 1px;
+  border-radius: 16px;
+}
+.sidebar #tabs .new-tab span {
+  display: inline;
+}
+.sidebar .drop-before::before,
+.sidebar .drop-after::before {
+  left: 6px;
+  right: 6px;
+  width: auto;
+  height: 2px;
+}
+.sidebar .drop-before::before {
+  top: -2px;
+  bottom: auto;
+}
+.sidebar .drop-after::before {
+  bottom: -2px;
+  top: auto;
+}

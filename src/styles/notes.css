@@ -1,0 +1,94 @@
+.notes-page {
+  display: grid;
+  grid-template-columns: minmax(160px, 28%) minmax(0, 1fr);
+}
+.notes-page aside {
+  min-width: 0;
+  border-right: 1px solid var(--line);
+  background: var(--faint);
+}
+.notes-head,
+.notes-page main > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 50px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.notes-head h1 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.notes-list {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  overflow: auto;
+}
+.notes-list button {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 8px;
+  text-align: left;
+}
+.notes-list button:hover,
+.notes-list button.on {
+  background: var(--hover);
+}
+.notes-list strong,
+.notes-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-list strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.notes-list span,
+.note-private {
+  color: var(--soft);
+  font-size: 12px;
+}
+.notes-page main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.note-title {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+}
+.note-text {
+  width: 100%;
+  min-height: 0;
+  padding: 16px;
+  resize: none;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.note-private {
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 560px) {
+  .notes-page {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .notes-head,
+  .notes-page main > header {
+    padding: 0 10px;
+  }
+  .notes-list {
+    padding: 4px;
+  }
+  .note-text {
+    padding: 12px;
+  }
+}

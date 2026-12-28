@@ -1,110 +1,123 @@
 const html = require('xou');
-const vxv = require('vxv');
-const vkey = require('vkey');
-const betterUrl = require('./utils/betterURL');
+const icon = require('./icons');
+const { host } = require('../utils/address');
+const { shortcuts, pretty } = require('../utils/shortcuts');
+const { mac } = require('./pages');
 
-require('electron-titlebar');
-
-const topbarStyle = vxv`
-width: 100%;
--webkit-app-region: drag;
-
-& .bar {
-  border-bottom: solid #BDBDBD 1px;
-  background: white;
-}
-
-& .bg {
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  height: 40px;
-  text-align: center;
-  color: #616161;
-}
-
-& .input {
-  text-align: center;
-  background: white;
-  color: #616161;
-  padding: 5px 10px;
-  width: 550px;
-  margin: 7px auto 0px auto;
-  border: solid transparent 1px;
-  border-radius: 3px;
-  outline: none;
-  transition: all .3s;
-  -webkit-app-region: no-drag;
-  left: 0px;
-  right: 0px;
-  top: 0px;
-  position: fixed;
-
-  &:hover, &:focus {
-    border: solid #BDBDBD 1px;
-    background: #FAFAFA;
-  }
-
-  &::-moz-selection { background: yellow; }
-  &::selection { background: yellow; }
-}
-`;
-
-console.log(topbarStyle);
+// Is a page's own color light or dark? Decides the text color on top of it.
+const isDark = color => {
+  const m = /^#(..)(..)(..)/.exec(color);
+  return m && 0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16) < 140;
+};
 
 module.exports = (emitter, state) => {
-  let width = document.body.clientWidth - 300;
-  if (width > 500) width = 500;
+  const btn = (name, id, extra = '') => {
+    const s = shortcuts.find(x => x.id == id);
+    return html`<button class="tool ${extra}" title="${s.label} (${pretty(s.keys[0], mac)})" aria-label="${s.label}" onclick=${() => emitter.emit(id)}>${icon(name)}</button>`;
+  };
 
-  const element = html`<div>
-    <div id="titlebar" class="${topbarStyle}">
-      <div id="electron-titlebar" class="inset bar"></div>
-      <span class="bg"></span>
-      <input type="text" class="input urlbar" style="width: ${width}px" value="${state.url}">
+  // Without tabs on screen, this is where you see what plays.
+  const noisy = () => {
+    const all = state.views.filter(v => v.audible && !(v.id != state.active && v.muted));
+    return all.find(v => v.id != state.active) || all[0];
+  };
+
+  const element = html`<div id="titlebar">
+    <div class="controls">
+      ${btn('back', 'webview-back', 'back')}
+      ${btn('forward', 'webview-forward', 'forward')}
+      ${btn('reload', 'webview-reload', 'reload on-hover')}
+    </div>
+    <div class="address">
+      <button class="urlbar" onclick=${() => emitter.emit('address-focus')}><span class="lock"></span><span class="domain"></span><span class="name"></span><span class="url"></span></button>
+      ${btn('copy', 'url-copy', 'copy-button on-hover')}
+      ${btn('star', 'bookmark-toggle', 'star on-hover')}
+    </div>
+    <div class="controls">
+      ${btn('split', 'split-add', 'split-button on-hover')}
+      <span id="extensions"></span>
+      <button class="tool playing" hidden="hidden" onclick=${() => {
+        const v = noisy();
+        if (v) emitter.emit(v.id == state.active ? 'tabs-mute' : 'webview-change', v.id);
+      }}></button>
+      ${btn('chat', 'chat-toggle', 'chat-button')}
+      <button id="menu-button" class="tool" title="Menu (${pretty('alt', mac)})" aria-label="Menu" onclick=${() => emitter.emit('menu-toggle')}>${icon('menu')}</button>
     </div>
   </div>`;
+  state.stage.prepend(element);
 
-  document.body.appendChild(element);
+  const q = s => element.querySelector(s);
+  const parts = {
+    bar: q('.urlbar'),
+    lock: q('.lock'),
+    domain: q('.domain'),
+    name: q('.name'),
+    url: q('.url'),
+    back: q('.back'),
+    forward: q('.forward'),
+    reload: q('.reload'),
+    star: q('.star'),
+    playing: q('.playing')
+  };
+  const signs = html`<div class="signs"><span class="unsafe">Not secure</span><span class="private">Incognito</span></div>`;
+  state.frame.appendChild(signs);
+  let loading = null;
 
-  emitter.on('titlebar-title-updated', () => {
-    if (!state.hovering) {
-      document.querySelector('.urlbar').value = state.title;
+  emitter.on('render', () => {
+    const view = state.current();
+    if (!view) return;
+
+    // The page's color flows into the toolbar and its tab.
+    const color =
+      !view.page && !(state.visible().length > 1) && /^#[0-9a-f]{6}/i.test(view.color || '')
+        ? view.color.slice(0, 7)
+        : null;
+    state.frame.classList.toggle('tinted', Boolean(color));
+    state.frame.classList.toggle('tinted-dark', Boolean(color) && Boolean(isDark(color)));
+    if (color) state.frame.style.setProperty('--page', color);
+    element.style.backgroundColor = color || '';
+    state.frame.classList.toggle('at-home', view.page == 'home');
+
+    // Title first; hovering shows the full address.
+    const site = view.page && view.page != 'error' && view.page != 'crash';
+    const insecure =
+      !site && view.url.startsWith('http:') && !/^http:\/\/(localhost|127\.|\[::1\])/.test(view.url);
+    parts.bar.classList.toggle('full', state.settings.fullUrl && !site);
+    signs.classList.toggle('insecure', insecure);
+    parts.lock.textContent = insecure ? 'Not secure' : '';
+    parts.domain.textContent = site ? '' : host(view.url);
+    parts.name.textContent = view.page == 'home' ? 'Search or enter address' : view.title;
+    parts.url.textContent = site ? '' : view.url;
+    parts.star.classList.toggle('on', state.isBookmarked(view.url));
+
+    const sound = (state.settings.tabsAway || state.settings.focus) && noisy();
+    parts.playing.hidden = !sound;
+    if (sound) {
+      parts.playing.replaceChildren(icon(sound.muted ? 'mute' : 'sound'));
+      parts.playing.title =
+        sound.id != state.active
+          ? `Go to ${sound.name || sound.title}`
+          : sound.muted
+            ? 'Unmute tab'
+            : 'Mute tab';
+      parts.playing.setAttribute('aria-label', parts.playing.title);
+    }
+
+    let back = false,
+      forward = false;
+    try {
+      back = view.webview.canGoBack();
+      forward = view.webview.canGoForward();
+    } catch (err) {
+      /* no website yet */
+    }
+    parts.back.disabled = !view.webview || view.blank || (!back && view.page == 'home');
+    parts.forward.disabled = !forward && !(view.webview && !view.blank && view.page == 'home');
+    const now = Boolean(view.loading && !view.page);
+    if (now !== loading) {
+      loading = now;
+      element.classList.toggle('loading', now);
+      parts.reload.replaceChildren(icon(now ? 'close' : 'reload'));
     }
   });
-
-  emitter.on('titlebar-url-updated', () => {
-    if (state.hovering) {
-      document.querySelector('.urlbar').value = betterUrl(state.url);
-    }
-  });
-
-  document.querySelector('.urlbar').addEventListener('mouseover', () => {
-    document.querySelector('.urlbar').value = betterUrl(state.url);
-    document.querySelector('.urlbar').focus();
-    document.querySelector('.urlbar').select();
-
-    state.hovering = true;
-  });
-
-  document.querySelector('.urlbar').addEventListener('mouseleave', () => {
-    document.querySelector('.urlbar').value = state.title;
-    document.querySelector('.urlbar').blur();
-
-    emitter.emit('webview-set-focus');
-    state.hovering = false;
-  });
-
-  document.querySelector('.urlbar').addEventListener(
-    'keydown',
-    ev => {
-      if (vkey[ev.keyCode] == '<enter>') {
-        ev.preventDefault();
-        emitter.emit('navigate', {
-          slug: document.querySelector('.urlbar').value,
-          expand: ev.ctrlKey
-        });
-      }
-    },
-    false
-  );
 };

@@ -1,0 +1,13 @@
+node_modules
+dist
+docs
+assets
+brand
+*.md
+package-lock.json
+supabase
+.court
+
+# Made by npm run bundle
+src/build
+src/static/*.svg

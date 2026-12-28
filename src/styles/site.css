@@ -1,0 +1,95 @@
+/* About this website */
+.site {
+  width: 320px;
+  padding: 8px;
+}
+.site h2 {
+  padding: 4px 8px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site .setting {
+  padding: 8px;
+}
+.site .setting button {
+  width: auto;
+  min-height: 28px;
+  background: var(--faint);
+}
+.site details {
+  padding: 0 8px 8px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.site ul {
+  max-height: 140px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+.site li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.site li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.notice {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--accent) 12%, var(--card));
+}
+/* A page that takes the focus is not a control, so it needs no outline. */
+[tabindex='-1']:focus-visible,
+.pane:focus-visible {
+  outline: none;
+}
+#stage,
+.pane,
+.pane *,
+.peek,
+.dev-room,
+.switch,
+.switch::after,
+.hue,
+::-webkit-scrollbar-thumb {
+  corner-shape: round;
+}
+.pane .page,
+.pane .page * {
+  corner-shape: superellipse(1.6);
+}
+.page :is(.switch, .swatch, .hue, .station, i) {
+  corner-shape: round;
+}
+.switch::after {
+  background: #fff;
+}
+
+.account > :is(.card, form) + .card {
+  margin-top: 16px;
+}
+.account .card.padded > *,
+.account .padded .hint {
+  border: 0;
+}
+.account .padded .hint {
+  padding: 0 0 4px;
+}
+.account .code {
+  padding: 0;
+  margin: 8px 0;
+  font:
+    500 16px/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    monospace;
+  user-select: text;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,341 @@
+/* What was said: text, code, tables, sources and problems */
+.said {
+  width: fit-content;
+  max-width: 100%;
+  margin: -4px 0 0 -4px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--faint);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.skill {
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.body > .attachments {
+  margin-top: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 200px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--faint);
+  font-size: 12px;
+  user-select: none;
+}
+.chip > span:not(.favicon) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip .icon {
+  width: 13px;
+  height: 12px;
+}
+.chip .favicon,
+.chip .favicon * {
+  width: 14px;
+  height: 16px;
+}
+.answer {
+  overflow-wrap: anywhere;
+}
+.answer > * + *,
+.answer blockquote > * + * {
+  margin-top: 8px;
+}
+.answer :is(h3, h4, h5, h6) {
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 16px;
+}
+.answer ul {
+  list-style: disc;
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer :is(ul, ol) {
+  padding-left: 20px;
+}
+.answer li + li {
+  margin-top: 4px;
+}
+.answer .task {
+  position: relative;
+  list-style: none;
+}
+.answer .task::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--rail);
+  border-radius: 5px;
+}
+.answer .task.done::before {
+  background: var(--rail);
+}
+.answer a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.generated-image-frame {
+  width: fit-content;
+  max-width: 100%;
+}
+.generated-image {
+  display: block;
+  max-width: min(100%, 640px);
+  max-height: 560px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--faint);
+}
+.generated-image-frame figcaption {
+  margin-top: 5px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.answer blockquote {
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  color: var(--soft);
+}
+.answer hr {
+  border-color: var(--line);
+}
+.answer :not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: var(--faint);
+  font-size: 12px;
+}
+.answer .code {
+  border-radius: 10px;
+  background: var(--faint);
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px 0;
+  font-size: 12px;
+  color: var(--soft);
+  user-select: none;
+}
+.code-copy:hover {
+  color: var(--ink);
+}
+.answer pre {
+  padding: 8px 12px 12px;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.answer .table {
+  overflow-x: auto;
+}
+.answer th {
+  font-weight: 600;
+}
+.answer :is(th, td) {
+  padding: 4px 12px 4px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--faint);
+  min-width: 70px;
+}
+.thinking {
+  margin-bottom: 8px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.thinking summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-left: -4px;
+  list-style: none;
+}
+.thinking summary:hover {
+  color: var(--ink);
+}
+.thinking .icon {
+  transform: rotate(-90deg);
+  transition: transform 0.15s var(--ease);
+}
+.thinking[open] .icon {
+  transform: none;
+}
+.thinking p {
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  white-space: pre-wrap;
+}
+.working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--soft);
+}
+.notice {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.warning-notice summary,
+.compatibility summary,
+.problem summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.warning-notice summary::-webkit-details-marker,
+.compatibility summary::-webkit-details-marker,
+.problem summary::-webkit-details-marker {
+  display: none;
+}
+.status-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status-action {
+  color: var(--soft);
+  flex: none;
+}
+.status-action::before {
+  content: 'Details';
+}
+.warning-notice[open] .status-action::before,
+.compatibility[open] .status-action::before,
+.problem[open] .status-action::before {
+  content: 'Hide';
+}
+.warning-notice p {
+  margin: 4px 0 0;
+  color: var(--soft);
+}
+.notice b,
+.diagnostic b,
+.problem > p b {
+  margin-right: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.compatibility {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--faint);
+  font-size: 12px;
+}
+.compatibility.limited,
+.compatibility.unknown,
+.compatibility.unsupported {
+  border-left-color: var(--soft);
+}
+.compatibility summary > strong {
+  color: var(--ink);
+}
+.compatibility-body {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+.diagnostic {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--soft);
+}
+.diagnostic b {
+  flex: none;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 12px;
+}
+.sources button {
+  max-width: 180px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 16px;
+  background: var(--faint);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sources button:hover {
+  background: var(--hover);
+}
+.sources b {
+  margin-right: 4px;
+  color: var(--soft);
+}
+.problem {
+  margin-top: 8px;
+  padding: 4px 0 4px 8px;
+  border-left: 2px solid var(--soft);
+  font-size: 12px;
+}
+.problem[open] {
+  padding: 7px 10px;
+  border-radius: 0 8px 8px 0;
+  background: var(--faint);
+}
+.problem summary b {
+  color: var(--ink);
+}
+.problem-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.problem-body > :is(.hint, .others, .key) {
+  flex-basis: 100%;
+}
+.problem .hint {
+  padding: 0;
+}
+.key {
+  display: flex;
+  gap: 8px;
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

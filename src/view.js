@@ -1,67 +1,48 @@
-const path = require('path');
-module.paths.push(path.resolve('../node_modules'));
+// Note: With contextIsolation, we cannot use Node.js built-in modules like 'path'
+// All dependencies must be npm packages that work in the browser/renderer
+const mittModule = require('mitt');
+const mitt = mittModule.default || mittModule;
 
-const mitt = require('mitt');
-const keyval = require('idb-keyval');
-// const Store = require('electron-store');
+const createState = require('./view/state');
 
-const webview = require('./view/webview');
-const keyboard = require('./view/keyboard');
-const menu = require('./view/menu');
-const titlebar = require('./view/titlebar');
-const tabs = require('./view/tabs');
-const progress = require('./view/progress');
-const history = require('./view/history');
-// const onboarding = require('./view/onboarding');
+const parts = [
+  require('./view/theme'),
+  require('./view/tabs'),
+  require('./view/titlebar'),
+  require('./view/progress'),
+  require('./view/history'),
+  require('./view/bookmarks'),
+  require('./view/downloads'),
+  require('./view/webview'),
+  require('./view/find'),
+  require('./view/peek'),
+  require('./view/passkey'),
+  require('./view/safari'),
+  require('./view/switcher'),
+  require('./view/command'),
+  require('./view/menu'),
+  require('./view/sync'),
+  require('./view/settings'),
+  require('./view/site'),
+  require('./view/extensions'),
+  require('./view/develop'),
+  require('./view/claude'),
+  require('./view/chat'),
+  require('./view/notes'),
+  require('./view/studio'),
+  require('./view/edge'),
+  require('./view/hints'),
+  require('./view/keyboard'),
+  require('./view/touches'),
+  require('./view/engine'),
+  require('./view/custom'),
+  require('./view/onboarding')
+];
 
 const emitter = mitt();
-// const store = new Store();
+const state = createState(emitter);
 
-const state = {
-  url: 'https://home.cargo',
-  views: [],
-  theme: 'light'
-  // store
-};
-
-titlebar(emitter, state);
-progress(emitter);
-history(emitter);
-webview(emitter, state);
-menu(emitter, state);
-keyboard(emitter, state);
-// onboarding(emitter, state);
-
-setTimeout(() => {
-  tabs(emitter, state);
-}, 200);
-
-document.querySelector('.urlbar').focus();
-
-keyval.get('tabs').then(val => {
-  if (val == undefined) {
-    keyval.set('tabs', []);
-  }
-
-  if (val.length == 0) {
-    emitter.emit('webview-create');
-  } else {
-    for (let v of val) {
-      emitter.emit('webview-create', v);
-    }
-  }
-});
-
-setInterval(() => {
-  const tabs = [];
-
-  for (let view of state.views) {
-    tabs.push(document.querySelector('#' + view.id).getURL());
-  }
-
-  keyval.set('tabs', tabs);
-}, 500);
-
-emitter.on('tabs-db-flush', () => {
-  keyval.set('tabs', []);
+document.addEventListener('DOMContentLoaded', () => {
+  for (const part of parts) part(emitter, state);
+  emitter.emit('ready');
 });

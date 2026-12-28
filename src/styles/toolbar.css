@@ -1,0 +1,203 @@
+/* Toolbar */
+#titlebar {
+  display: grid;
+  position: relative;
+  z-index: 2;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: var(--bar);
+  padding: 0 8px;
+  /* Keep the browser controls distinct from a site's own header, even when
+     the page color deliberately flows into the toolbar. */
+  box-shadow: 0 1px 0 var(--toolbar-edge, var(--line));
+  transition: background 0.2s;
+  /* Leaves room for the window's buttons, on both sides, so the middle is the middle */
+  grid-template-columns: 1fr minmax(0, min(640px, 100% - 264px)) 1fr;
+}
+#titlebar .tool {
+  height: 32px;
+  min-width: 32px;
+  border-radius: 10px;
+}
+#titlebar .tool > .icon {
+  width: 16px;
+  height: 16px;
+}
+.tinted #titlebar {
+  background: var(--page);
+  --toolbar-edge: color-mix(in oklab, var(--ink) 22%, transparent);
+  --ink: #1b1b1f;
+  --soft: #1b1b1fb0;
+  --hover: #00000014;
+  --faint: #0000000f;
+  color: var(--ink);
+}
+.tinted.tinted-dark #titlebar {
+  --ink: #fff;
+  --soft: #ffffffc0;
+  --hover: #ffffff26;
+  --faint: #ffffff1c;
+}
+#titlebar .controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#titlebar > .controls:last-child {
+  justify-content: flex-end;
+}
+#titlebar .on-hover {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+#titlebar:hover .on-hover,
+#titlebar .on-hover:focus-visible,
+#titlebar .star.on,
+#titlebar.loading .on-hover.reload {
+  opacity: 1;
+}
+.star.on .icon {
+  fill: currentColor;
+}
+.at-home .address {
+  visibility: hidden;
+}
+.address {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: none;
+  transition: background 0.12s;
+}
+.address:hover {
+  background: var(--faint);
+}
+#titlebar .address .tool {
+  height: 24px;
+  min-width: 24px;
+  border-radius: 8px;
+}
+.urlbar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+.urlbar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.urlbar .domain {
+  flex: none;
+  max-width: 45%;
+  font-weight: 500;
+}
+.urlbar .name {
+  color: var(--soft);
+}
+.urlbar .url,
+.urlbar .lock:empty,
+.urlbar .domain:empty {
+  display: none;
+}
+.urlbar .lock {
+  flex: none;
+  color: oklch(0.58 0.12 65);
+  font-weight: 500;
+}
+.urlbar:hover .url:not(:empty),
+.urlbar.full .url {
+  display: inline;
+}
+.urlbar:hover:has(.url:not(:empty)) :is(.domain, .name),
+.urlbar.full :is(.domain, .name) {
+  display: none;
+}
+#nprogress {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  pointer-events: none;
+}
+#nprogress .bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+}
+#nprogress .peg {
+  display: none;
+}
+#bookmarks {
+  display: none;
+  flex: none;
+  gap: 2px;
+  padding: 0 12px 8px;
+  overflow-x: auto;
+}
+.with-bookmarks #bookmarks {
+  display: flex;
+}
+#bookmarks::-webkit-scrollbar {
+  display: none;
+}
+#bookmarks p {
+  color: var(--soft);
+  padding: 2px 8px;
+}
+#bookmarks button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-width: 180px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9px;
+}
+#bookmarks button:hover {
+  background: var(--faint);
+}
+#bookmarks button span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#find {
+  position: absolute;
+  z-index: 20;
+  top: calc(var(--bar) + 8px);
+  right: calc(12px + var(--lift-x, 0px));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--float);
+}
+#find input {
+  width: 170px;
+  background: none;
+  user-select: text;
+}
+#find .count {
+  color: var(--soft);
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+#find .up .icon {
+  transform: rotate(180deg);
+}
